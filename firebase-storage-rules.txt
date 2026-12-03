@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'akashagrawal.j@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // Private borrower identity images and loan supporting documents.
+    // Only the verified Khata administrator can read, create, replace or delete.
+    match /{environment}/{recordType}/{recordId}/{fileName} {
+      allow read, delete: if isAdmin()
+        && (environment == 'beta' || environment == 'live')
+        && (recordType == 'borrowers' || recordType == 'loans');
+      allow create, update: if isAdmin()
+        && (environment == 'beta' || environment == 'live')
+        && (recordType == 'borrowers' || recordType == 'loans')
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
