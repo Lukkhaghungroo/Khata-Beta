@@ -382,7 +382,7 @@ async function compressImage(file){
  if(!blob)throw new Error('image_compression_failed');
  return blob;
 }
-function assertAdmin(){const u=auth.currentUser;if(!u||u.email!=='akashagrawal.j@gmail.com'||!u.emailVerified)throw new Error('admin_auth_required');return u}
+function assertAdmin(){const u=auth.currentUser;if(!u||u.email!=='akashagrawal.jal@gmail.com'||!u.emailVerified)throw new Error('admin_auth_required');return u}
 function driveClient(){
  if(DRIVE_CLIENT_ID.startsWith('YOUR_'))throw new Error('drive_oauth_client_id_not_configured');
  if(!window.google?.accounts?.oauth2)throw new Error('google_identity_services_not_loaded');
