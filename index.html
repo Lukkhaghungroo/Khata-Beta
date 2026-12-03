@@ -333,23 +333,29 @@ function setts(){S(`<h2>Settings</h2>${f('sb','Business name (shown on receipts)
  <textarea id="stp" rows="10" style="width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);font:inherit;color:var(--tx)">${esc(D.s.tpl||DEFTPL)}</textarea>
  <div class="s">Placeholders: {name} {business} {business_phone} {loan_no} {loan_amount} {interest} {total} {paid} {balance} {disbursed} {due_date} {status}</div>
  <div class="bar" style="margin-top:8px"><button class="btn" type="button" onclick="$('#stp').value=DEFTPL">Reset template</button></div>
- <div class="bar"><button class="btn p" onclick="sSave()">Save</button></div>${capitalPanel()}<h3>Cloud sync</h3><div class="bar" style="margin-top:0">${window.cloud.st==='in'?`<span class="s" style="align-self:center">Signed in as ${esc(window.cloud.email)}</span><button class="btn" onclick="cloudOut()">Sign out</button>`:`<button class="btn p" onclick="cloudIn()">Sign in with Google</button>`}</div>${BETA?`<h3>Beta tools</h3><div class="bar" style="margin-top:0"><button class="btn" onclick="cloudCopyLive()">Copy live data into beta</button></div>`:''}<h3>Alerts & backup</h3><div class="bar" style="margin-top:0">
+ <div class="bar"><button class="btn p" onclick="sSave()">Save</button></div>${capitalPanel()}<h3>Document storage · Google Drive</h3><div class="bar" style="margin-top:0"><span class="s" id="driveStatus">Private app storage · connect when prompted</span><button class="btn" onclick="khataConnectDrive()">Connect Drive</button></div><p class="s">Documents are stored privately in the dedicated Drive account balluagrawal970@gmail.com. Your existing Khata admin login remains separate. Connect this Drive account on each device.</p><h3>Cloud sync</h3><div class="bar" style="margin-top:0">${window.cloud.st==='in'?`<span class="s" style="align-self:center">Signed in as ${esc(window.cloud.email)}</span><button class="btn" onclick="cloudOut()">Sign out</button>`:`<button class="btn p" onclick="cloudIn()">Sign in with Google</button>`}</div>${BETA?`<h3>Beta tools</h3><div class="bar" style="margin-top:0"><button class="btn" onclick="cloudCopyLive()">Copy live data into beta</button></div>`:''}<h3>Alerts & backup</h3><div class="bar" style="margin-top:0">
  <button class="btn" onclick="askN()">Enable phone alerts</button><button class="btn" onclick="ics(D.l)">Calendar reminders (all open loans)</button>
  <button class="btn" onclick="dl('lending-backup-'+today()+'.json','application/json',JSON.stringify(D))">Backup</button><button class="btn" onclick="$('#imp').click()">Restore</button><button class="btn" onclick="auditView()">Audit history</button></div>
- <p class="s">Data lives only in this browser on this device. Back up regularly.</p>`)}
+ <p class="s">Loan data syncs through Firebase. Supporting documents are stored privately in Google Drive. Back up your Khata data regularly.</p>`)}
 function auditView(){const a=(D.a||[]).slice().sort((x,y)=>y.at.localeCompare(x.at));S(`<h2>Audit history</h2><div class="s">New transactions, reversals and key record changes are retained here. Historical records created before this update are not included.</div>${a.length?a.map(x=>`<div class="kv"><span><b>${esc(x.action.replaceAll('_',' '))}</b><div class="s">${new Date(x.at).toLocaleString('en-IN')} · ${esc(x.entity)} · ${esc(x.entityId)}</div></span><span>${esc(x.details)}</span></div>`).join(''):'<div class="em">No audit entries yet.</div>'}<div class="bar"><button class="btn" onclick="setts()">Back to settings</button></div>`)}
 function sSave(){D.s={biz:$('#sb').value.trim(),phone:$('#sp').value.trim(),rd:+$('#sr').value||0,cc:$('#scc').value.trim()||'91',tpl:(t=>t&&t!==DEFTPL?t:'')($('#stp').value.trim())};sv();sh.close()}
 function imp(i){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.b||!d.l)throw 0;if(confirm('Replace ALL current data with this backup?')){D=d;D.p=D.p||[];D.a=D.a||[];D.capital=D.capital||[];D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[]});audit('BACKUP_RESTORED','system','restore','Backup imported');sv();sh.close();render()}}catch(e){alert('Not a valid backup file')}i.value=''};i.files[0]&&r.readAsText(i.files[0])}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();ntf();
 </script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,writeBatch,getDocs} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import {getStorage,ref as storageRef,uploadBytes,getDownloadURL,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
+import {getStorage,ref as storageRef,getDownloadURL,deleteObject} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 const app=initializeApp({apiKey:"AIzaSyDW8UB-Ms_sDRqZgNlbByCtDfPnYMUli1k",authDomain:"khata-ledger-695f9.firebaseapp.com",projectId:"khata-ledger-695f9",storageBucket:"khata-ledger-695f9.firebasestorage.app",messagingSenderId:"517636431639",appId:"1:517636431639:web:27675c7b321b644125a152"});
 const auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})}),storage=getStorage(app),cloud=window.cloud;
+// Set this to the Web OAuth client ID created for the Khata Google Cloud project.
+const DRIVE_CLIENT_ID='1067445144057-n791f1puir2c5t97cs83p5ftodlu181r.apps.googleusercontent.com';
+const DRIVE_ACCOUNT_EMAIL='balluagrawal970@gmail.com';
+const DRIVE_SCOPE='openid email https://www.googleapis.com/auth/drive.appdata';
+let driveToken='',driveTokenExpiry=0,driveTokenClient=null,driveVerifiedEmail='';
 let last={},ready=false,unsub=null;
 const snapshotOf=()=>{const D=getD(),m={meta:JSON.stringify({s:D.s,n:D.n,capital:D.capital||[]})};D.b.forEach(x=>m['b_'+x.id]=JSON.stringify(x));D.l.forEach(x=>m['l_'+x.id]=JSON.stringify(x));(D.p||[]).forEach(x=>m['p_'+x.id]=JSON.stringify(x));(D.a||[]).forEach(x=>m['a_'+x.id]=JSON.stringify(x));return m};
 async function push(){if(!ready)return;const cur=snapshotOf(),b=writeBatch(db);let c=0;
@@ -377,23 +383,45 @@ async function compressImage(file){
  return blob;
 }
 function assertAdmin(){const u=auth.currentUser;if(!u||u.email!=='akashagrawal.j@gmail.com'||!u.emailVerified)throw new Error('admin_auth_required');return u}
+function driveClient(){
+ if(DRIVE_CLIENT_ID.startsWith('YOUR_'))throw new Error('drive_oauth_client_id_not_configured');
+ if(!window.google?.accounts?.oauth2)throw new Error('google_identity_services_not_loaded');
+ if(!driveTokenClient)driveTokenClient=google.accounts.oauth2.initTokenClient({client_id:DRIVE_CLIENT_ID,scope:DRIVE_SCOPE,callback:()=>{}});
+ return driveTokenClient;
+}
+function getDriveToken(force=false){
+ if(!force&&driveToken&&Date.now()<driveTokenExpiry-60000&&driveVerifiedEmail===DRIVE_ACCOUNT_EMAIL)return Promise.resolve(driveToken);
+ driveClient();
+ return new Promise((resolve,reject)=>{
+  driveTokenClient.callback=resp=>{if(resp.error){reject(new Error(resp.error));return}driveToken=resp.access_token;driveTokenExpiry=Date.now()+(Number(resp.expires_in)||3600)*1000;fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+driveToken}}).then(x=>x.ok?x.json():Promise.reject(new Error('drive_account_verification_failed'))).then(info=>{if(!auth.currentUser||info.email!==DRIVE_ACCOUNT_EMAIL){driveToken='';driveVerifiedEmail='';reject(new Error('Connect Google Drive using '+DRIVE_ACCOUNT_EMAIL+'. Your Khata admin login remains separate.'));return}driveVerifiedEmail=info.email;resolve(driveToken)}).catch(reject)};
+  driveTokenClient.requestAccessToken({prompt:''});
+ });
+}
+async function driveFetch(url,opts={}){
+ const token=await getDriveToken();const headers=new Headers(opts.headers||{});headers.set('Authorization','Bearer '+token);
+ const r=await fetch(url,{...opts,headers});if(!r.ok){let detail='';try{detail=(await r.json()).error?.message||''}catch{}throw new Error(`drive_api_${r.status}${detail?': '+detail:''}`)}
+ return r;
+}
+window.khataConnectDrive=async()=>{try{await getDriveToken(true);const el=document.querySelector('#driveStatus');if(el)el.textContent='Connected to Google Drive · private app storage';alert('Google Drive connected on this device.')}catch(e){alert('Google Drive connection failed: '+(e.message||e))}};
 window.khataUploadDoc=async(type,id,file,label)=>{
  try{
   assertAdmin();if(!['borrower','loan'].includes(type))throw new Error('invalid_document_type');
   const D=getD(),record=type==='borrower'?D.b.find(x=>x.id===id):D.l.find(x=>x.id===id);if(!record)throw new Error('record_not_found');
-  const blob=await compressImage(file);const docId='DOC'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const path=`${APP.beta?'beta/':'live/'}${type==='borrower'?'borrowers':'loans'}/${id}/${docId}.jpg`;
-  await uploadBytes(storageRef(storage,path),blob,{contentType:'image/jpeg',customMetadata:{recordType:type,recordId:id,documentLabel:String(label||'Document').slice(0,80),uploadedBy:auth.currentUser.uid}});
-  const item={id:docId,label:String(label||'Document'),path,name:(file.name||'image').slice(0,120),size:blob.size,contentType:'image/jpeg',createdAt:new Date().toISOString()};
+  const blob=await compressImage(file),docId='DOC'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const metadata={name:`Khata_${APP.beta?'BETA':'LIVE'}_${type}_${id}_${docId}.jpg`,mimeType:'image/jpeg',parents:['appDataFolder'],appProperties:{khata:'1',environment:APP.beta?'beta':'live',recordType:type,recordId:String(id),documentId:docId}};
+  const boundary='khata_'+Math.random().toString(36).slice(2),body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify(metadata),'\r\n--'+boundary+'\r\nContent-Type: image/jpeg\r\n\r\n',blob,'\r\n--'+boundary+'--']);
+  const r=await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});const uploaded=await r.json();
+  const item={id:docId,label:String(label||'Document'),path:'drive:'+uploaded.id,storageProvider:'google-drive',name:(file.name||'image').slice(0,120),size:blob.size,contentType:'image/jpeg',createdAt:new Date().toISOString()};
   const key=type==='borrower'?'identityDocs':'documents';record[key]=record[key]||[];record[key].push(item);
-  audit('DOCUMENT_UPLOADED',type,id,`${item.label} · ${Math.round(blob.size/1024)} KB`);sv();
+  audit('DOCUMENT_UPLOADED',type,id,`${item.label} · ${Math.round(blob.size/1024)} KB · Google Drive`);sv();
   type==='borrower'?window.bDet(id):window.lDet(id);
  }catch(e){alert('Photo upload failed: '+(e.code||e.message||'unknown error'))}
 };
-window.khataViewDoc=async path=>{const win=window.open('about:blank','_blank');try{assertAdmin();const url=await getDownloadURL(storageRef(storage,path));if(win)win.location=url;else location.href=url}catch(e){if(win)win.close();alert('Unable to open document: '+(e.code||e.message))}};
+window.khataViewDoc=async path=>{let win=null;try{assertAdmin();if(String(path).startsWith('drive:')){win=window.open('about:blank','_blank');const id=String(path).slice(6),r=await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`),blob=await r.blob(),url=URL.createObjectURL(blob);if(win)win.location=url;else{const a=document.createElement('a');a.href=url;a.target='_blank';a.click()}setTimeout(()=>URL.revokeObjectURL(url),60000)}else{win=window.open('about:blank','_blank');const url=await getDownloadURL(storageRef(storage,path));if(win)win.location=url;else location.href=url}}catch(e){if(win)win.close();alert('Unable to open document: '+(e.code||e.message))}};
 window.khataDeleteDoc=async(type,id,docId)=>{
  try{assertAdmin();const D=getD(),record=type==='borrower'?D.b.find(x=>x.id===id):D.l.find(x=>x.id===id);if(!record)return;const key=type==='borrower'?'identityDocs':'documents',item=(record[key]||[]).find(x=>x.id===docId);if(!item)return;
-  await deleteObject(storageRef(storage,item.path));record[key]=record[key].filter(x=>x.id!==docId);audit('DOCUMENT_DELETED',type,id,`${item.label} · ${item.path}`);sv();type==='borrower'?window.bDet(id):window.lDet(id);
+  if(String(item.path).startsWith('drive:'))await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(item.path.slice(6))}`,{method:'DELETE'});else await deleteObject(storageRef(storage,item.path));
+  record[key]=record[key].filter(x=>x.id!==docId);audit('DOCUMENT_DELETED',type,id,`${item.label} · ${item.path}`);sv();type==='borrower'?window.bDet(id):window.lDet(id);
  }catch(e){alert('Unable to delete document: '+(e.code||e.message))}
 };
 
