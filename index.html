@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f59e0b">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#a8d80c">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Loan Ledger BETA</title>
 <style>
@@ -151,7 +151,7 @@ details.fold>summary{cursor:pointer;color:var(--ac);font-weight:700;padding:10px
 const BETA=true; /* true = test build with separate data. false = live build */
 const K=BETA?'lend.beta.v2':'lend.v2',NK=BETA?'lend.beta.n':'lend.n',$=s=>document.querySelector(s),sh=$('#sheet');
 window.APP={K,col:BETA?'items_beta':'items',beta:BETA};
-if(BETA){const b=document.createElement('div');b.textContent='BETA · test version · separate data';b.style.cssText='background:#f59e0b;color:#1a1200;font:700 12px system-ui,sans-serif;text-align:center;padding:4px';document.body.prepend(b);document.title='Loan Ledger BETA'}
+if(BETA){const b=document.createElement('div');b.textContent='BETA · test version · separate data';b.style.cssText='background:linear-gradient(90deg,#a8d80c,#e5ff72);color:#172307;font:800 11px system-ui,sans-serif;text-align:center;letter-spacing:.5px;padding:5px';document.body.prepend(b);document.title='Khata Beta'}
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 D=D&&D.b?D:{b:[],l:[],p:[],a:[],capital:[],n:0,s:{biz:'',phone:'',rd:3}};D.p=D.p||[];D.a=D.a||[];D.capital=D.capital||[];D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[]});
 window.cloud={st:'init',email:'',err:''};window.getD=()=>D;window.setD=d=>{D=d};
@@ -162,7 +162,8 @@ const B=id=>D.b.find(x=>x.id===id)||{name:'?'},Ln=id=>D.l.find(x=>x.id===id);
 function audit(action,entity,entityId,details=''){D.a=D.a||[];D.a.push({id:uid('A'),at:new Date().toISOString(),action,entity,entityId,details:String(details||'')});if(D.a.length>10000)D.a=D.a.slice(-10000)}
 const livePays=l=>(l.pays||[]).filter(p=>!p.reversed);
 const liveCommPays=l=>(l.commPays||[]).filter(p=>!p.reversed);
-const inr=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const money=n=>Math.round(((Number(n)||0)+Number.EPSILON)*100)/100;
+const inr=n=>{const v=money(n),a=Math.abs(v),hasPaise=Math.abs(a-Math.round(a))>=0.005;return(v<0?'-':'')+'₹'+a.toLocaleString('en-IN',{minimumFractionDigits:hasPaise?2:0,maximumFractionDigits:2})};
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
@@ -174,21 +175,70 @@ const dueOf=l=>addD(addM(l.date,l.months||0),l.days||0);
 const tl=l=>{const m=l.months||0,d=l.days||0,p=[];if(m)p.push(m+' month'+(m==1?'':'s'));if(d)p.push(d+' day'+(d==1?'':'s'));return p.join(' ')||'0 days'};
 const Pt=id=>D.p.find(x=>x.id===id)||{name:'?',pct:0,pay:[]};
 function calc(l){
- const t=(l.per==='y'?(l.months||0)/12:(l.months||0))+(l.days||0)/30,
- int=l.amt*l.rate/100*t,tot=l.amt+int+(l.chg||0),pays=livePays(l),paid=pays.reduce((s,p)=>s+(+p.a||0),0),
- legacy=pays.filter(p=>p.i==null&&p.p==null&&p.ch==null),legacyPaid=legacy.reduce((s,p)=>s+(+p.a||0),0),legacyShare=tot>0?Math.min(1,legacyPaid/tot):0,
- explicitI=pays.reduce((s,p)=>s+(p.i==null?0:Math.max(0,+p.i||0)),0),explicitP=pays.reduce((s,p)=>s+(p.p==null?0:Math.max(0,+p.p||0)),0),explicitCh=pays.reduce((s,p)=>s+(p.ch==null?0:Math.max(0,+p.ch||0)),0),
- ci=Math.min(int,explicitI+int*legacyShare),principalCollected=Math.min(l.amt,explicitP+l.amt*legacyShare),chargesCollected=Math.min(l.chg||0,explicitCh+(l.chg||0)*legacyShare),
- bal=tot-paid,due=dueOf(l),dtd=Math.round((new Date(due)-new Date(today()))/864e5),
- st=l.bad?'Bad':Math.round(bal)<=0?'Closed':dtd<0?'Overdue':'Active',
- commissionValueCalc=l.pid?(l.commissionType==='percent'?int*Math.max(0,+l.commissionValue||0)/100:(l.commissionValue!=null?Math.max(0,+l.commissionValue||0):(l.commissionAmount!=null?Math.max(0,+l.commissionAmount||0):ci*(l.cpct||0)/100))):0,
+ const amt=money(l.amt),rate=Number(l.rate)||0,months=Number(l.months)||0,days=Number(l.days)||0,charges=money(l.chg),
+ t=(l.per==='y'?months/12+days/365:months+days/30),
+ int=money(amt*rate/100*t),tot=money(amt+int+charges),pays=livePays(l),paid=money(pays.reduce((s,p)=>s+(Number(p.a)||0),0)),
+ explicitI=money(pays.reduce((s,p)=>s+(p.i==null?0:Math.max(0,Number(p.i)||0)),0)),
+ explicitP=money(pays.reduce((s,p)=>s+(p.p==null?0:Math.max(0,Number(p.p)||0)),0)),
+ explicitCh=money(pays.reduce((s,p)=>s+(p.ch==null?0:Math.max(0,Number(p.ch)||0)),0)),
+ /* Any unallocated remainder on a partly reconciled legacy payment is still allocated proportionally. */
+ legacyPaid=money(pays.reduce((s,p)=>{const a=money(p.a),allocated=money((p.i==null?0:Math.max(0,Number(p.i)||0))+(p.p==null?0:Math.max(0,Number(p.p)||0))+(p.ch==null?0:Math.max(0,Number(p.ch)||0)));return s+Math.max(0,a-allocated)},0)),
+ remI=Math.max(0,int-explicitI),remP=Math.max(0,amt-explicitP),remCh=Math.max(0,charges-explicitCh),
+ legacyDenom=remI+remP+remCh,legacyShare=legacyDenom>0?Math.min(1,legacyPaid/legacyDenom):0,
+ ci=money(Math.min(int,explicitI+remI*legacyShare)),principalCollected=money(Math.min(amt,explicitP+remP*legacyShare)),
+ chargesCollected=money(Math.min(charges,explicitCh+remCh*legacyShare)),
+ bal=money(tot-paid),due=dueOf(l),dtd=Math.round((new Date(due)-new Date(today()))/864e5),
+ st=l.bad?'Bad':bal<=0.001?'Closed':dtd<0?'Overdue':'Active',
+ commissionValueCalc=l.pid?(l.commissionType==='percent'?money(int*Math.max(0,Number(l.commissionValue)||0)/100):(l.commissionValue!=null?money(Math.max(0,Number(l.commissionValue)||0)):(l.commissionAmount!=null?money(Math.max(0,Number(l.commissionAmount)||0)):money(ci*(Number(l.cpct)||0)/100)))):0,
  eligible=!!(l.pid&&!l.bad&&bal<=0.001),com=eligible?commissionValueCalc:0,potentialCom=l.pid&&!l.bad&&!eligible?commissionValueCalc:0,
- recovery=l.bad?pays.filter(p=>l.bad.at&&p.at?p.at>l.bad.at:p.d>l.bad.d).reduce((s,p)=>s+(p.p==null?(tot>0?l.amt*Math.min((+p.a||0)/tot,1):0):Math.max(0,+p.p||0)),0):0,
- bd=l.bad?Math.max(0,(+l.bad.principal||0)-recovery):0,
- principalOutstanding=Math.max(0,l.amt-principalCollected);
- return{int,tot,paid,bal,due,dtd,st,od:st==='Overdue'?-dtd:0,ci,com,potentialCom,eligible,bd,principalCollected,principalOutstanding,chargesCollected,interestOutstanding:Math.max(0,int-ci)}}
-function migrateData(){let changed=false;D.p=D.p||[];D.a=D.a||[];D.capital=D.capital||[];D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[];if(l.bad&&typeof l.bad==='object'&&l.bad.principal==null){const c=calc(l);l.bad.principal=c.principalOutstanding;l.bad.interest=c.interestOutstanding;l.bad.charges=Math.max(0,(l.chg||0)-c.chargesCollected);l.bad.migrated=true;audit('BAD_DEBT_MIGRATED','loan',l.id,`${inr(l.bad.principal)} principal carried forward from previous calculation`);changed=true}});return changed}
-if(migrateData())sv();
+ recovery=l.bad?money(pays.filter(p=>l.bad.at&&p.at?p.at>l.bad.at:p.d>l.bad.d).reduce((s,p)=>s+(p.p==null?(tot>0?amt*Math.min((Number(p.a)||0)/tot,1):0):Math.max(0,Number(p.p)||0)),0)):0,
+ bd=l.bad?money(Math.max(0,(Number(l.bad.principal)||0)-recovery)):0,
+ principalOutstanding=money(Math.max(0,amt-principalCollected));
+ return{int,tot,paid,bal,due,dtd,st,od:st==='Overdue'?-dtd:0,ci,com,potentialCom,eligible,bd,principalCollected,principalOutstanding,chargesCollected,interestOutstanding:money(Math.max(0,int-ci))}
+}
+function migrateCommissionLedger(){
+ const fresh=(Number(D.commissionLedgerVersion)||0)<1;let changed=false;
+ let settlementTypesNormalised=0;(D.p||[]).forEach(p=>{p.pay=p.pay||[];p.pay.forEach(y=>{if(!y.settlementType){y.settlementType=isSetoffNote(y.note)?'setoff':'cash';settlementTypesNormalised++;changed=true;}})});if(settlementTypesNormalised)audit('COMMISSION_SETTLEMENT_TYPE_NORMALISED','commission','partner-ledger',`${settlementTypesNormalised} historical partner settlement(s) classified as cash or set-off from their notes. No amount was changed.`);
+ const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+ const cents=n=>Math.round((Number(n)||0)*100);
+ (D.l||[]).forEach(l=>{
+  if(!l.pid||!Array.isArray(l.commPays)||!l.commPays.length)return;
+  const partner=(D.p||[]).find(p=>p.id===l.pid);if(!partner)return;
+  partner.pay=partner.pay||[];
+  l.commPays.forEach(x=>{
+   if(x.migratedToPayoutId||x.migrationChecked)return;
+   const amount=Number(x.a)||0;
+   const matches=partner.pay.filter(y=>String(y.d||'')===String(x.d||'')&&cents(y.a)===cents(amount)&&norm(y.note)===norm(x.note));
+   if(matches.length===1){
+    const y=matches[0];y.allocations=y.allocations||[];if(!y.settlementType)y.settlementType=isSetoffNote(y.note||x.note)?'setoff':'cash';
+    const existingAlloc=y.allocations.find(a=>a.loanId===l.id),exists=!!existingAlloc;
+    if(exists&&Math.round((Number(existingAlloc.amount)||0)*100)!==cents(amount)){x.migratedToPayoutId=y.id;x.migrationStatus='linked_allocation_difference_review';x.migrationChecked=true;changed=true;audit('COMMISSION_PAYOUT_REVIEW_REQUIRED','commission',l.id,`Legacy payout ${x.id} matches partner payout ${y.id}, but recorded allocation amount differs. The payment is counted once at partner level; allocation requires review.`);return;}
+    if(!exists){const allocated=y.allocations.reduce((s,a)=>s+(Number(a.amount)||0),0);
+     if(allocated+amount<=Number(y.a)+0.005)y.allocations.push({loanId:l.id,amount});
+     else{x.migratedToPayoutId=y.id;x.migrationStatus='linked_unallocated_review';x.migrationChecked=true;changed=true;audit('COMMISSION_PAYOUT_REVIEW_REQUIRED','commission',l.id,`Legacy payout ${x.id} matched partner payout ${y.id} but could not safely be allocated. It is counted once at partner level and requires manual allocation review.`);return;}}
+    x.migratedToPayoutId=y.id;x.migrationStatus='linked_to_partner_ledger';changed=true;
+    audit('COMMISSION_PAYOUT_LINKED','commission',l.id,`${inr(amount)} legacy loan entry linked to existing partner payout ${y.id}; counted once.`);
+   }else if(matches.length>1){
+    x.migrationChecked=true;x.migrationStatus='ambiguous_partner_match';x.reviewAmount=amount;changed=true;
+    audit('COMMISSION_PAYOUT_REVIEW_REQUIRED','commission',l.id,`Legacy payout ${x.id} matches multiple partner payouts. Its overlap is excluded from totals pending manual review.`);
+   }else if(!x.reversed){
+    let y=partner.pay.find(z=>z.sourceCommPayId===x.id);if(!y){const base='MIG'+String(x.id||uid('CPM')).replace(/[^A-Za-z0-9_-]/g,'').slice(-24);let newId=base,n=1;while(partner.pay.some(z=>z.id===newId))newId=base+'-'+(n++);y={id:newId,d:x.d,a:amount,note:x.note||'',settlementType:isSetoffNote(x.note)?'setoff':'cash',allocations:[],source:'migrated-loan-payout',sourceCommPayId:x.id,createdAt:new Date().toISOString()};partner.pay.push(y);}
+    y.allocations=y.allocations||[];if(!y.allocations.some(z=>z.loanId===l.id)){const allocated=y.allocations.reduce((v,z)=>v+(Number(z.amount)||0),0);if(allocated+amount>Number(y.a)+0.005){x.migratedToPayoutId=y.id;x.migrationStatus='linked_unallocated_review';x.migrationChecked=true;changed=true;audit('COMMISSION_PAYOUT_REVIEW_REQUIRED','commission',l.id,`Legacy payout ${x.id} matched migrated partner payout ${y.id}, but allocation limits require review.`);return;}y.allocations.push({loanId:l.id,amount});}
+    x.migratedToPayoutId=y.id;x.migrationStatus='migrated_to_partner_ledger';changed=true;
+    audit('COMMISSION_PAYOUT_MIGRATED','commission',l.id,`${inr(amount)} legacy loan payout moved to partner payout ledger ${y.id}; counted once.`);
+   }else{x.migrationChecked=true;x.migrationStatus=matches.length?'ambiguous_reversed_match':'reversed_legacy_entry';changed=true;}
+  });
+ });
+ D.commissionLedgerVersion=1;if(fresh){changed=true;audit('COMMISSION_LEDGER_STANDARDISED','system','commission-ledger','Commission payments now use the partner payout ledger as the single source of truth. Historical loan-level entries are linked or migrated without counting the same payment twice.');}
+ return changed;
+}
+function migrateData(){
+ let changed=false;D.p=D.p||[];D.a=D.a||[];D.capital=D.capital||[];D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[]});
+ D.p.forEach(p=>p.pay=p.pay||[]);
+ if(migrateCommissionLedger())changed=true;
+ D.l.forEach(l=>{if(l.bad&&typeof l.bad==='object'&&l.bad.principal==null){const c=calc(l);l.bad.principal=c.principalOutstanding;l.bad.interest=c.interestOutstanding;l.bad.charges=Math.max(0,(l.chg||0)-c.chargesCollected);l.bad.migrated=true;audit('BAD_DEBT_MIGRATED','loan',l.id,`${inr(l.bad.principal)} principal carried forward from previous calculation`);changed=true}});
+ return changed;
+}
 const tag=c=>`<span class="b ${c.st}">${c.st}${c.od?' '+c.od+'d':''}</span>`;
 const T=(a,b,c='')=>`<div class="t"><small>${a}</small><b class="${c}">${b}</b></div>`;
 const f=(id,lab,v,a='')=>`<div><label>${lab}</label><input id="${id}" value="${esc(v)}" autocomplete="off" ${a}></div>`;
@@ -202,10 +252,10 @@ function alerts(){return D.l.filter(l=>!l.archived).map(l=>({l,c:calc(l)})).filt
 function lcard(l,c,nm){return`<div class="row" onclick="lDet('${l.id}')"><div class="av">${esc(B(l.bid).name[0]||'?')}</div><div><div class="n">${esc(B(l.bid).name)}</div>
  <div class="s">${no(l)} · ${inr(l.amt)} · due ${fd(c.due)}</div></div><div class="r"><b>${inr(Math.max(c.bal,0))}</b><div>${tag(c)}</div></div></div>`}
 function home(){const c=D.l.map(l=>({l,c:calc(l)})),S=f=>c.reduce((s,x)=>s+f(x.c,x.l),0),tot=S(a=>a.st==='Bad'?a.paid:a.tot),pd=S(a=>a.paid),
- out=S((a,l)=>l.archived||a.st==='Bad'?0:Math.max(a.bal,0)),p=tot?Math.min(100,pd/tot*100):0,al=alerts(),act=c.filter(x=>!x.l.archived&&x.c.st!=='Closed').length;
+ out=S((a,l)=>a.st==='Bad'?0:Math.max(a.bal,0)),p=tot?Math.min(100,pd/tot*100):0,al=alerts(),openRows=c.filter(x=>x.c.st!=='Closed'&&x.c.st!=='Bad'),act=openRows.length,activeBorrowers=new Set(openRows.map(x=>x.l.bid)).size;
  return`<div class="hero"><small>Total outstanding</small><b>${inr(out)}</b><div class="pb"><i style="width:${p}%"></i></div><small>${p.toFixed(0)}% of ${inr(tot)} collected</small></div>
- <div class="sum">${T('Disbursed',inr(S((a,l)=>l.amt)))}${T('Collected',inr(pd))}${T('Overdue',inr(S((a,l)=>!l.archived&&a.st==='Overdue'?a.bal:0)),'red')}
- ${T('Due in 7 days',inr(S((a,l)=>!l.archived&&a.st==='Active'&&a.dtd<=7?a.bal:0)),'amb')}${T('Open loans',act+' · '+D.b.length+' borrowers')}${T('Total interest receivable',inr(S(a=>a.st==='Bad'?0:a.interestOutstanding)))}</div><h3>Financial summary</h3><div class="sum">${T('Total capital invested',inr(capitalBalance()))}${T('Total interest collected',inr(S(a=>a.ci)))}${T('Commission Paid',inr(D.p.reduce((s,p)=>s+pStat(p.id).paid,0)))}${T('Outstanding Commission',inr(c.reduce((s,x)=>s+Math.max(0,x.c.com-loanCommissionPaid(x.l)),0)))}${T('Total bad debts',inr(S(a=>a.bd)),'red')}${(pf=>T("Akash's profit",inr(pf),pf<0?'red':'grn'))(S(a=>a.ci-a.com-a.bd))}</div><div class="s" style="margin-top:7px">New repayments use recorded principal, interest and charge allocations. Older repayments are proportionally estimated until reconciled.</div>
+ <div class="sum">${T('Disbursed',inr(S((a,l)=>l.amt)))}${T('Collected',inr(pd))}${T('Overdue',inr(S((a,l)=>a.st==='Overdue'?a.bal:0)),'red')}
+ ${T('Due in 7 days',inr(S((a,l)=>a.st==='Active'&&a.dtd<=7?a.bal:0)),'amb')}${T('Open loans',act+' · '+activeBorrowers+' borrowers')}${T('Total interest receivable',inr(S(a=>a.st==='Bad'?0:a.interestOutstanding)))}</div><h3>Financial summary</h3><div class="sum">${T('Total capital invested',inr(capitalBalance()))}${T('Total interest collected',inr(S(a=>a.ci)))}${T('Commission cash paid',inr(D.p.reduce((s,p)=>s+pStat(p.id).cashPaid,0)))}${T('Commission set-offs',inr(D.p.reduce((s,p)=>s+pStat(p.id).setoffs,0)))}${T('Outstanding Commission',inr(D.p.reduce((s,p)=>s+pStat(p.id).payable,0)))}${T('Total bad debts',inr(S(a=>a.bd)),'red')}${(pf=>T("Net profit after earned commission & bad debt",inr(pf),pf<0?'red':'grn'))(S(a=>a.ci-a.com-a.bd))}</div><div class="s" style="margin-top:7px">Net profit here means interest collected minus commission earned on settled loans and net principal written off. It is not the cash balance. New repayments use explicit allocations; older payments are estimated until reconciled.</div>
  ${cloudCard()}${'Notification'in window&&Notification.permission==='default'?`<div class="t" style="margin-top:12px"><b style="font-size:15px">Get due-date alerts</b><div class="s">Phone notification when loans are due or overdue.</div><div class="bar"><button class="btn p" onclick="askN()">Enable alerts</button></div></div>`:''}
  <h3>Needs attention</h3>${al.length?al.map(x=>`<div class="row" onclick="lDet('${x.l.id}')"><div class="av">${esc(B(x.l.bid).name[0])}</div><div><div class="n">${esc(B(x.l.bid).name)}</div>
  <div class="s ${x.c.st==='Overdue'?'red':'amb'}">${x.c.st==='Overdue'?'Overdue by '+x.c.od+' days':x.c.dtd?'Due in '+x.c.dtd+' days':'Due today'}</div></div><div class="r"><b>${inr(x.c.bal)}</b><div style="margin-top:6px">${waBtn(x.l)}</div></div></div>`).join(''):'<div class="em">All clear ✓</div>'}<h3>Due calendar</h3>${cal()}`}
@@ -235,13 +285,13 @@ function waMsg(l){const c=calc(l),b=B(l.bid),st=c.st==='Closed'?'fully paid':c.s
 function waLink(l){const n=waNum(B(l.bid).phone);return n?`https://wa.me/${n}?text=${encodeURIComponent(waMsg(l))}`:''}
 const waBtn=(l,t='WhatsApp')=>{const h=waLink(l);return h?`<a class="wa" href="${h}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t}</a>`:''};
 function cal(){const t=today(),d0=new Date(),base=new Date(d0.getFullYear(),d0.getMonth()+cm,1),y=base.getFullYear(),m=base.getMonth(),n=new Date(y,m+1,0).getDate(),mp={};
- D.l.forEach(l=>{const c=calc(l),o=mp[c.due]||(mp[c.due]={});o[c.st==='Overdue'?'red':c.st==='Active'?'amb':'grn']=1});
+ D.l.filter(l=>!l.archived).forEach(l=>{const c=calc(l);if(c.st==='Bad')return;const o=mp[c.due]||(mp[c.due]={});o[c.st==='Overdue'?'red':c.st==='Active'?'amb':'grn']=1});
  let h='<span></span>'.repeat(base.getDay());
  for(let d=1;d<=n;d++){const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,o=mp[k];
   h+=`<a class="${k===t?'t0':''}" onclick="dayDet('${k}')">${d}${o?`<u class="${o.red?'red':o.amb?'':'grn'}"></u>`:''}</a>`}
  return`<div class="cal"><div class="hd"><button onclick="cm--;render()">‹</button><b>${base.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</b><button onclick="cm++;render()">›</button></div>
  <div class="cg">${[...'SMTWTFS'].map(x=>`<i>${x}</i>`).join('')}${h}</div><div class="s" style="margin-top:8px;text-align:center"><span class="red">●</span> overdue &nbsp; <span class="amb">●</span> due &nbsp; <span class="grn">●</span> paid</div></div>`}
-function dayDet(k){const ls=D.l.filter(l=>calc(l).due===k),ps=[];D.l.forEach(l=>livePays(l).forEach(p=>{if(p.d===k)ps.push({l,p})}));
+function dayDet(k){const ls=D.l.filter(l=>!l.archived&&calc(l).st!=='Bad'&&calc(l).due===k),ps=[];D.l.filter(l=>!l.archived).forEach(l=>livePays(l).forEach(p=>{if(p.d===k)ps.push({l,p})}));
  S(`<h2>${fd(k)}</h2><h3>Loans due (${ls.length})</h3>${ls.length?ls.map(l=>{const c=calc(l),b=B(l.bid);return`<div class="t" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><div><div class="n">${esc(b.name)}</div><div class="s">${no(l)} · balance ${inr(Math.max(c.bal,0))}</div></div>${tag(c)}</div>
  <div class="bar"><button class="btn" onclick="lDet('${l.id}')">Open</button>${b.phone?`<a class="btn" href="tel:${esc(b.phone)}" style="text-decoration:none">Call</a>`:''}${waBtn(l)}</div></div>`}).join(''):'<div class="s">No loans due this day</div>'}
  <h3>Received (${ps.length})</h3>${ps.length?ps.map(x=>`<div class="kv" onclick="lDet('${x.l.id}')"><span>${esc(B(x.l.bid).name)} · ${esc(x.p.mode||'')}</span><span>${inr(x.p.a)}</span></div>`).join(''):'<div class="s">No payments this day</div>'}
@@ -249,37 +299,123 @@ function dayDet(k){const ls=D.l.filter(l=>calc(l).due===k),ps=[];D.l.forEach(l=>
 
 /* ---- partners ---- */
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
-function badSet(id,on){const l=Ln(id);if(on){const c=calc(l);if(!confirm('Write off '+inr(c.principalOutstanding)+' of outstanding principal as bad debt? This amount will be recorded as the loss on the write-off date.'))return;l.bad={d:today(),at:new Date().toISOString(),principal:c.principalOutstanding,interest:c.interestOutstanding,charges:Math.max(0,(l.chg||0)-c.chargesCollected)};audit('BAD_DEBT_WRITTEN_OFF','loan',id,`${inr(l.bad.principal)} principal`)}else{if(!confirm('Undo this bad-debt write-off?'))return;audit('BAD_DEBT_REVERSED','loan',id,`${inr(l.bad?.principal||0)} principal write-off reversed`);delete l.bad}sv();toast(on?'Bad debt recorded':'Bad debt reversed');lDet(id)}
-function loanCommissionPaid(l){return liveCommPays(l).reduce((s,x)=>s+(+x.a||0),0)}
-function pStat(pid){const ls=D.l.filter(l=>l.pid===pid),cs=ls.map(calc),sm=f=>cs.reduce((s,c)=>s+f(c),0),legacyPaid=(Pt(pid).pay||[]).reduce((s,x)=>s+(+x.a||0),0),loanPaid=ls.reduce((s,l)=>s+loanCommissionPaid(l),0),paid=legacyPaid+loanPaid,earned=sm(c=>c.com),potential=sm(c=>c.eligible?0:c.potentialCom);
- return{ls,dis:ls.reduce((s,l)=>s+l.amt,0),col:sm(c=>c.paid),pen:sm(c=>c.st==='Bad'?0:Math.max(c.bal,0)),potential,earned,paid,payable:Math.max(0,earned-loanPaid),pcom:Math.max(0,earned-loanPaid),bd:sm(c=>c.bd)}}
+function badSet(id,on){const l=Ln(id);if(on){const c=calc(l);if(c.principalOutstanding<=0.001)return alert('There is no outstanding principal to write off.');if(!confirm('Write off '+inr(c.principalOutstanding)+' of outstanding principal as bad debt? This amount will be recorded as the loss on the write-off date.'))return;l.bad={d:today(),at:new Date().toISOString(),principal:c.principalOutstanding,interest:c.interestOutstanding,charges:Math.max(0,(l.chg||0)-c.chargesCollected)};audit('BAD_DEBT_WRITTEN_OFF','loan',id,`${inr(l.bad.principal)} principal`)}else{if(!confirm('Undo this bad-debt write-off?'))return;audit('BAD_DEBT_REVERSED','loan',id,`${inr(l.bad?.principal||0)} principal write-off reversed`);delete l.bad}sv();toast(on?'Bad debt recorded':'Bad debt reversed');lDet(id)}
+function isSetoffNote(note){return /\b(balanced?|set[ -]?off|offset|against\s+.*own\s+loan)\b/i.test(String(note||''))}
+function possibleDuplicateSettlement(partner,d,amount,note,type,loanId){
+ const norm=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase(),target=money(amount);
+ return (partner?.pay||[]).find(x=>{
+  if(x.reversed||String(x.d||'')!==String(d||'')||money(x.a)!==target||(x.settlementType||'cash')!==type||norm(x.note)!==norm(note))return false;
+  const a=Array.isArray(x.allocations)?x.allocations:[];
+  return loanId?a.some(z=>z.loanId===loanId&&money(z.amount)===target):a.length===0;
+ })||null;
+}
+function isPayoutReviewStatus(status){return ['ambiguous_partner_match','linked_unallocated_review','linked_allocation_difference_review','allocation_validation_review'].includes(status)}
+function payoutAllocationCheck(x,pid){
+ const total=Number(x.a),a=Array.isArray(x.allocations)?x.allocations:[];if(!Number.isFinite(total)||total<=0||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||'')))return{valid:false,amount:0,reason:'missing or invalid amount/date'};if(!a.length)return{valid:true,amount:0};
+ let sum=0;const seen=new Set();
+ for(const z of a){const n=money(z.amount),l=Ln(z.loanId);if(!z.loanId||seen.has(z.loanId)||!(n>0)||!l||l.pid!==pid)return{valid:false,amount:0,reason:'invalid or duplicate loan allocation'};seen.add(z.loanId);sum=money(sum+n)}
+ if(sum>money(x.a)+0.005)return{valid:false,amount:0,reason:'allocations exceed settlement amount'};
+ return{valid:true,amount:sum}
+}
+function partnerPayoutStats(pid){
+ const partner=(D.p||[]).find(p=>p.id===pid)||{pay:[]},active=(partner.pay||[]).filter(x=>!x.reversed),checks=active.map(x=>({x,check:payoutAllocationCheck(x,pid)})),
+ cashPaid=money(active.filter(x=>x.settlementType!=='setoff').reduce((s,x)=>s+Math.max(0,Number(x.a)||0),0)),
+ setoffs=money(active.filter(x=>x.settlementType==='setoff').reduce((s,x)=>s+Math.max(0,Number(x.a)||0),0)),
+ allocated=money(checks.reduce((s,z)=>s+(z.check.valid?z.check.amount:0),0)),
+ legacy=(D.l||[]).filter(l=>l.pid===pid).flatMap(l=>liveCommPays(l).filter(x=>!x.migratedToPayoutId&&!x.migrationChecked).map(x=>({l,x}))),
+ legacyCash=money(legacy.filter(z=>!isSetoffNote(z.x.note)).reduce((s,z)=>s+Math.max(0,Number(z.x.a)||0),0)),
+ legacySetoff=money(legacy.filter(z=>isSetoffNote(z.x.note)).reduce((s,z)=>s+Math.max(0,Number(z.x.a)||0),0)),
+ legacyPaid=money(legacyCash+legacySetoff),
+ legacyReview=(D.l||[]).filter(l=>l.pid===pid).flatMap(l=>(l.commPays||[]).filter(x=>!x.reversed&&isPayoutReviewStatus(x.migrationStatus)).map(x=>({l,x}))),
+ legacyReviewAmount=money(legacyReview.reduce((s,z)=>s+Math.max(0,Number(z.x.reviewAmount??z.x.a)||0),0)),
+ allocationIssues=checks.filter(z=>!z.check.valid),allocationIssueAmount=money(allocationIssues.reduce((s,z)=>s+Math.max(0,Number(z.x.a)||0),0)),
+ total=money(cashPaid+setoffs+legacyPaid);
+ return{paid:total,cashPaid:money(cashPaid+legacyCash),setoffs:money(setoffs+legacySetoff),allocated:money(allocated+legacyPaid),unallocated:money(checks.reduce((s,z)=>s+(z.check.valid?Math.max(0,money(z.x.a)-z.check.amount):Math.max(0,Number(z.x.a)||0)),0)),reviewAmount:money(legacyReviewAmount+allocationIssueAmount),reviewCount:legacyReview.length+allocationIssues.length,payouts:partner.pay||[],legacy,legacyReview,allocationIssues};
+}
+function loanCommissionPaid(l){
+ const partner=(D.p||[]).find(p=>p.id===l.pid),canonical=money((partner?.pay||[]).filter(x=>!x.reversed).reduce((s,x)=>{const check=payoutAllocationCheck(x,l.pid);return s+(check.valid?(x.allocations||[]).filter(a=>a.loanId===l.id).reduce((v,a)=>v+Math.max(0,Number(a.amount)||0),0):0)},0)),
+ legacy=money(liveCommPays(l).filter(x=>!x.migratedToPayoutId&&!x.migrationChecked).reduce((s,x)=>s+Math.max(0,Number(x.a)||0),0));
+ return money(canonical+legacy);
+}
+function loanPayoutHistory(l){
+ const partner=(D.p||[]).find(p=>p.id===l.pid),rows=[];
+ (partner?.pay||[]).forEach(x=>{const allocations=(x.allocations||[]).filter(a=>a.loanId===l.id),check=payoutAllocationCheck(x,l.pid);if(allocations.length)rows.push({id:x.id,d:x.d,a:allocations.reduce((s,a)=>s+(Number(a.amount)||0),0),note:x.note||'',settlementType:x.settlementType||'cash',mode:x.mode||'',ref:x.ref||'',reversed:!!x.reversed,needsReview:!check.valid,source:'partner-ledger'});});
+ (l.commPays||[]).filter(x=>!x.migratedToPayoutId).forEach(x=>rows.push({id:x.id,d:x.d,a:x.a,note:x.note||'',settlementType:isSetoffNote(x.note)?'setoff':'cash',needsReview:isPayoutReviewStatus(x.migrationStatus),reversed:!!x.reversed,source:'legacy-loan'}));
+ return rows.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
+}
+function partnerPayoutRows(pid){
+ const partner=(D.p||[]).find(p=>p.id===pid),rows=(partner?.pay||[]).map(x=>({id:x.id,d:x.d,a:Number(x.a)||0,note:x.note||'',settlementType:x.settlementType||'cash',mode:x.mode||'',ref:x.ref||'',reversed:!!x.reversed,allocations:x.allocations||[],needsReview:!payoutAllocationCheck(x,pid).valid,source:'partner-ledger'}));
+ const seen=new Set(rows.map(x=>x.id));
+ (D.l||[]).filter(l=>l.pid===pid).forEach(l=>(l.commPays||[]).filter(x=>(!x.migratedToPayoutId||isPayoutReviewStatus(x.migrationStatus))&&!seen.has(x.id)).forEach(x=>rows.push({id:x.id,d:x.d,a:Number(x.a)||0,note:x.note||'',settlementType:isSetoffNote(x.note)?'setoff':'cash',needsReview:isPayoutReviewStatus(x.migrationStatus),reversed:!!x.reversed,allocations:[{loanId:l.id,amount:Number(x.a)||0}],source:'legacy-loan',loanId:l.id})));
+ return rows.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||'')));
+}
+function pStat(pid){
+ const ls=D.l.filter(l=>l.pid===pid),cs=ls.map(calc),sm=f=>money(cs.reduce((s,c)=>s+f(c),0)),ps=partnerPayoutStats(pid),earned=sm(c=>c.com),potential=sm(c=>c.eligible?0:c.potentialCom),payable=money(Math.max(0,earned-ps.paid));
+ return{ls,dis:ls.reduce((s,l)=>s+(Number(l.amt)||0),0),col:sm(c=>c.paid),pen:sm(c=>c.st==='Bad'?0:Math.max(c.bal,0)),potential,earned,paid:ps.paid,cashPaid:ps.cashPaid,setoffs:ps.setoffs,allocatedPaid:ps.allocated,unallocated:ps.unallocated,reviewAmount:ps.reviewAmount,reviewCount:ps.reviewCount,payable, pcom:payable,overpaid:money(Math.max(0,ps.paid-earned)),bd:sm(c=>c.bd)};
+}
 function par(){return D.p.length?D.p.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>{const t=pStat(p.id),cu=D.b.filter(b=>b.pid===p.id).length;
  return`<div class="row" onclick="pDet('${p.id}')"><div class="av">${esc((p.name||'?')[0])}</div><div><div class="n">${esc(p.name)}</div><div class="s">${cu} customer${cu==1?'':'s'} · ${t.ls.length} loan${t.ls.length==1?'':'s'}</div></div><div class="r"><b>${inr(t.pcom)}</b><div class="s">commission payable</div></div></div>`}).join(''):'<div class="em">No partners yet. Tap “+ Partner” to add one.</div>'}
 function pForm(id){const p=id?Pt(id):{};S(`<h2>${id?'Edit':'New'} partner</h2><form onsubmit="pSave(event,'${id||''}')">${f('pn','Name *',p.name,'required')}<div class="g2">${f('pp','Phone',p.phone,'type=tel')}${f('pu','UPI ID',p.upi)}</div>${f('po','Notes',p.notes)}
  <div class="bar"><button class="btn p">Save</button><button type="button" class="btn" onclick="C()">Cancel</button></div></form>`,id?()=>pDet(id):0)}
 function pSave(e,id){e.preventDefault();const v=i=>$('#'+i).value.trim(),d={name:v('pn'),phone:v('pp'),upi:v('pu'),notes:v('po')};
  if(id){Object.assign(Pt(id),d);audit('PARTNER_UPDATED','partner',id,d.name)}else{id=uid('P');D.p.push({id,pay:[],...d});audit('PARTNER_CREATED','partner',id,d.name)}sv();pDet(id)}
-function pDet(id){const p=Pt(id),t=pStat(id),cu=D.b.filter(b=>b.pid===id),legacy=(p.pay||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)),kv=(a,x)=>x?`<div class="kv"><span>${a}</span><span>${esc(x)}</span></div>`:'';
- S(`<h2>${esc(p.name)}</h2><div class="s">Commission is set separately on each loan.</div>
- <div class="sum">${T('Loan disbursed',inr(t.dis))}${T('Collected',inr(t.col))}${T('Pending',inr(t.pen))}${T('Potential commission',inr(t.potential),'amb')}${T('Earned commission',inr(t.earned))}${T('Commission payable',inr(t.payable),'amb')}${T('Bad debts',inr(t.bd),'red')}</div>
- <div style="margin-top:8px">${kv('Phone',p.phone)}${kv('UPI',p.upi)}${kv('Notes',p.notes)}${kv('Commission paid',inr(t.paid))}${kv('Legacy unallocated payouts',inr((p.pay||[]).reduce((s,x)=>s+(+x.a||0),0)))}</div>
+function pDet(id){
+ const p=Pt(id),t=pStat(id),cu=D.b.filter(b=>b.pid===id),history=partnerPayoutRows(id),kv=(a,x)=>x?`<div class="kv"><span>${a}</span><span>${esc(x)}</span></div>`:'';
+ const allocationLabel=x=>x.allocations&&x.allocations.length?x.allocations.map(a=>{const l=Ln(a.loanId);return `${l?no(l):'Loan'} · ${esc(l?B(l.bid).name:'record')} · ${inr(a.amount)}`}).join('<br>'):'Unallocated partner payout';
+ S(`<h2>${esc(p.name)}</h2><div class="s">Commission is earned when an associated loan is fully repaid. Every cash payment or set-off is recorded once in this partner ledger. Loan allocations refer to that same settlement and do not create another payment.</div>
+ <div class="sum">${T('Loan disbursed',inr(t.dis))}${T('Collected',inr(t.col))}${T('Pending',inr(t.pen))}${T('Potential commission',inr(t.potential),'amb')}${T('Earned commission',inr(t.earned))}${T('Cash paid',inr(t.cashPaid))}${T('Set-offs',inr(t.setoffs))}${T('Total settled',inr(t.paid))}${T('Commission payable',inr(t.payable),'amb')}${T('Unallocated settled',inr(t.unallocated))}${T('Bad debts',inr(t.bd),'red')}</div>${t.reviewCount?`<div class="t" style="margin-top:10px;border-color:#9a7136"><b style="font-size:15px">Historical payout needs review</b><div class="s">${t.reviewCount} payout record(s) involving ${inr(t.reviewAmount)} need review. Some historical entries may overlap; invalid allocations are held at partner level and not assigned to individual loans. Review these entries against your actual records before paying further commission.</div></div>`:''}
+ <div style="margin-top:8px">${kv('Phone',p.phone)}${kv('UPI',p.upi)}${kv('Notes',p.notes)}${t.overpaid?kv('Settled above earned commission',inr(t.overpaid)):''}</div>
  <div class="bar"><button class="btn p" onclick="bForm('','${id}')">+ Customer</button><button class="btn" onclick="pForm('${id}')">Edit</button>${p.phone?`<a class="wa" href="https://wa.me/${waNum(p.phone)}" target="_blank">WhatsApp</a>`:''}<button class="btn d" onclick="pDel('${id}')">Delete</button></div>
- <h3>Loans & individual commissions (${t.ls.length})</h3><div class="s">Potential commission is not payable until the client fully repays the loan.</div>${t.ls.length?`<table><tr><th>Loan / Client</th><th>Potential</th><th>Earned</th><th>Paid</th></tr>${t.ls.map(l=>{const c=calc(l),paid=loanCommissionPaid(l);return `<tr><td style="text-align:left"><a onclick="lDet('${l.id}')" style="color:var(--ac)">${no(l)} · ${esc(B(l.bid).name)}<div class="s">${c.eligible?'Earned':l.bad?'Written off':'Not settled'}</div></a></td><td>${inr(c.potentialCom)}</td><td>${inr(c.com)}</td><td>${inr(paid)}</td></tr>`}).join('')}</table>`:'<div class="s">No partner loans yet.</div>'}
- <h3>Commission payout history</h3>${t.ls.some(l=>(l.commPays||[]).length)?t.ls.flatMap(l=>(l.commPays||[]).map(x=>({l,x}))).sort((a,b)=>b.x.d.localeCompare(a.x.d)).map(({l,x})=>`<div class="kv"><span>${fd(x.d)} · ${no(l)}<div class="s">${esc(x.note||'')}${x.reversed?' · REVERSED':''}</div></span><span>${inr(x.a)} ${!x.reversed?`<a onclick="payoutRc('${l.id}','${x.id}')" style="color:var(--ac)">Receipt</a> <a class="red" onclick="payoutDel('${l.id}','${x.id}')">Reverse</a>`:''}</span></div>`).join(''):'<div class="s">No individually recorded payouts yet.</div>'}
- ${legacy.length?`<h3>Older unallocated payouts</h3><div class="s">These payouts were recorded against the partner before individual loan-level tracking. They are retained in the paid total but are not assigned to a specific loan.</div>${legacy.map(x=>`<div class="kv"><span>${fd(x.d)}<div class="s">${esc(x.note||'')}</div></span><span>${inr(x.a)}</span></div>`).join('')}`:''}
- <h3>Customers (${cu.length})</h3>${cu.length?cu.map(b=>`<div class="kv" onclick="bDet('${b.id}')"><span>${esc(b.name)}</span><span>${D.l.filter(l=>l.bid===b.id).length} loans</span></div>`).join(''):'<div class="s">No customers yet. Add a customer from this partner.</div>'}`)}
-function pDel(id){if(D.b.some(b=>b.pid===id)||D.l.some(l=>l.pid===id))return alert('This partner has linked customers or loans. Remove those associations first.');if(!confirm('Delete this partner?'))return;audit('PARTNER_DELETED','partner',id,Pt(id).name);D.p=D.p.filter(x=>x.id!==id);sv();sh.close()}
-function payoutAdd(lid){const l=Ln(lid),c=calc(l),a=+$('#cpa').value,d=$('#cpd').value,n=$('#cpn').value.trim(),remaining=Math.max(0,c.com-loanCommissionPaid(l));if(!c.eligible)return alert('Commission cannot be paid until the client has fully repaid this loan.');if(!(a>0&&d))return alert('Enter payout amount and date');if(a>remaining+0.001)return alert('Payout exceeds this loan’s remaining commission of '+inr(remaining));const x={id:uid('CP'),d,a,note:n};(l.commPays=l.commPays||[]).push(x);audit('PAYOUT_RECORDED','commission',l.id,`${inr(a)} on ${d}`);sv();toast('Commission payout recorded');lDet(lid)}
-function payoutDel(lid,pid){if(!confirm('Reverse this commission payout? It will remain in the audit history.'))return;const l=Ln(lid),x=(l.commPays||[]).find(y=>y.id===pid);if(!x||x.reversed)return;x.reversed=true;x.reversedAt=new Date().toISOString();audit('PAYOUT_REVERSED','commission',l.id,`${inr(x.a)} payout ${pid}`);sv();lDet(lid)}
-function payoutRc(lid,pid){const l=Ln(lid),p=Pt(l.pid),x=(l.commPays||[]).find(y=>y.id===pid);if(!x)return;rc(mk('Commission Payout Receipt','CP-'+pid.slice(-5).toUpperCase(),[['Partner',p.name],['Borrower',B(l.bid).name],['Loan',no(l)],['Payout date',fd(x.d)],['Amount paid',inr(x.a),1],['Note',x.note],['UPI',p.upi]],['Paid by','Received by']),'commission-'+p.name)}
+ <h3>Loans & commission (${t.ls.length})</h3><div class="s">Potential commission is not payable until the client fully repays the loan. Settled shows cash payments plus set-offs allocated to that loan; unallocated settlements reduce the partner's overall payable balance.</div>${t.ls.length?`<table><tr><th>Loan / Client</th><th>Potential</th><th>Earned</th><th>Allocated settled</th></tr>${t.ls.map(l=>{const c=calc(l),paid=loanCommissionPaid(l);return `<tr><td style="text-align:left"><a onclick="lDet('${l.id}')" style="color:var(--ac)">${no(l)} · ${esc(B(l.bid).name)}<div class="s">${c.eligible?'Earned':l.bad?'Written off':'Not settled'}</div></a></td><td>${inr(c.potentialCom)}</td><td>${inr(c.com)}</td><td>${inr(paid)}</td></tr>`}).join('')}</table>`:'<div class="s">No partner loans yet.</div>'}
+ <h3>Record an unallocated settlement</h3><div class="s">Use this for a cash payment or non-cash set-off that is not assigned to one particular loan. It reduces the partner's overall commission payable.</div>
+ <div class="g2" style="margin-top:8px"><input id="ppd" type="date" value="${today()}"><input id="ppa" type="number" min="0.01" step="0.01" placeholder="Amount ₹"></div><select id="ppt" style="margin-top:8px" onchange="$('#ppmode').disabled=this.value==='setoff'"><option value="cash">Cash paid</option><option value="setoff">Set-off / adjustment</option></select><div class="g2" style="margin-top:8px"><select id="ppmode">${MODES.map(m=>`<option>${m[0]}</option>`).join('')}</select><input id="ppref" placeholder="UTR / reference (optional)"></div><input id="ppn" placeholder="Payment / set-off note" style="margin-top:8px"><div class="bar"><button class="btn p" onclick="partnerPayoutAdd('${id}')">Record partner settlement</button></div>
+ <h3>Partner settlement ledger (${history.length})</h3>${history.length?history.map(x=>`<div class="kv"><span><b>${fd(x.d)} · ${inr(x.a)} · ${x.settlementType==='setoff'?'SET-OFF':'CASH'}</b><div class="s">${x.mode?esc(x.mode)+' · ':''}${x.ref?'Ref '+esc(x.ref)+' · ':''}${esc(x.note||'No note')} · ${allocationLabel(x)}${x.needsReview?' · NEEDS REVIEW':''}${x.reversed?' · REVERSED':''}</div></span><span>${!x.reversed?`<a onclick="payoutRc('${x.loanId||''}','${x.id}')" style="color:var(--ac)">Receipt</a> <a class="red" onclick="payoutDel('${x.loanId||''}','${x.id}')">Reverse</a>`:''}</span></div>`).join(''):'<div class="em">No commission payouts recorded.</div>'}
+ <h3>Customers (${cu.length})</h3>${cu.length?cu.map(b=>`<div class="kv" onclick="bDet('${b.id}')"><span>${esc(b.name)}</span><span>${D.l.filter(l=>l.bid===b.id).length} loans</span></div>`).join(''):'<div class="s">No customers yet. Add a customer from this partner.</div>'}`);
+}
+function pDel(id){const p=Pt(id);if(D.b.some(b=>b.pid===id)||D.l.some(l=>l.pid===id))return alert('This partner has linked customers or loans. Remove those associations first.');if((p.pay||[]).length||D.l.some(l=>l.pid===id&&(l.commPays||[]).length))return alert('This partner has payout history. The partner record cannot be deleted because that would remove financial history.');if(!confirm('Delete this partner?'))return;audit('PARTNER_DELETED','partner',id,Pt(id).name);D.p=D.p.filter(x=>x.id!==id);sv();sh.close()}
+function payoutAdd(lid){
+ const l=Ln(lid);if(!l)return alert('Loan not found.');const c=calc(l),partner=(D.p||[]).find(p=>p.id===l.pid);if(!partner)return alert('Partner record not found.');
+ const a=money($('#cpa').value),d=$('#cpd').value,n=$('#cpn').value.trim(),type=$('#cpt')?.value==='setoff'?'setoff':'cash',mode=$('#cpmode')?.value||'',ref=$('#cpref')?.value.trim()||'',remaining=money(Math.min(Math.max(0,c.com-loanCommissionPaid(l)),pStat(l.pid).payable));
+ if(!c.eligible)return alert('Commission cannot be paid until the client has fully repaid this loan.');
+ if(!(a>0&&Number.isFinite(a)&&d))return alert('Enter a valid payout amount and date.');
+ if(d>today())return alert('A commission settlement date cannot be in the future.');if(type==='setoff'&&!n)return alert('Add a note explaining the set-off or adjustment.');
+ const lastRepayment=livePays(l).map(x=>x.d).filter(Boolean).sort().pop();if(lastRepayment&&d<lastRepayment)return alert('This loan only became eligible for commission after its final repayment on '+fd(lastRepayment)+'. Choose that date or a later date.');
+ if(partnerPayoutStats(l.pid).reviewCount)return alert('Resolve the historical commission payout review warning before recording another payout.');
+ if(a>remaining+0.001)return alert('Settlement exceeds the remaining payable commission of '+inr(remaining)+'. This includes existing unallocated partner settlements.');
+ const duplicate=possibleDuplicateSettlement(partner,d,a,n,type,l.id);if(duplicate&&!confirm('An identical active settlement already exists in this partner ledger (record '+duplicate.id+'). Recording it again may double-count commission paid. Record a second settlement anyway?'))return;
+ partner.pay=partner.pay||[];const x={id:uid('CP'),d,a,note:n,settlementType:type,mode:type==='cash'?mode:'',ref,allocations:[{loanId:l.id,amount:a}],source:'loan',createdAt:new Date().toISOString()};
+ partner.pay.push(x);audit('PAYOUT_RECORDED','commission',l.id,`${inr(a)} ${type==='setoff'?'set-off':'cash payment'} on ${d}${mode&&type==='cash'?' via '+mode:''}${ref?' · Ref '+ref:''} · partner settlement ${x.id}${duplicate?' · duplicate warning acknowledged':''}`);sv();toast(type==='setoff'?'Commission set-off recorded':'Commission cash payment recorded');lDet(lid);
+}
+function partnerPayoutAdd(pid){
+ const p=(D.p||[]).find(x=>x.id===pid);if(!p)return alert('Partner not found.');const a=money($('#ppa').value),d=$('#ppd').value,n=$('#ppn').value.trim(),type=$('#ppt')?.value==='setoff'?'setoff':'cash',mode=$('#ppmode')?.value||'',ref=$('#ppref')?.value.trim()||'',remaining=pStat(pid).payable;
+ if(!(a>0&&Number.isFinite(a)&&d))return alert('Enter a valid settlement amount and date.');if(type==='setoff'&&!n)return alert('Add a note explaining the set-off or adjustment.');if(d>today())return alert('A commission settlement date cannot be in the future.');if(pStat(pid).reviewCount)return alert('Resolve the historical commission payout review warning before recording another settlement.');
+ if(a>remaining+0.001)return alert('Settlement exceeds the partner’s remaining payable commission of '+inr(remaining)+'.');
+ const duplicate=possibleDuplicateSettlement(p,d,a,n,type,'');if(duplicate&&!confirm('An identical unallocated settlement already exists in this partner ledger (record '+duplicate.id+'). Recording it again may double-count commission paid. Record a second settlement anyway?'))return;
+ p.pay=p.pay||[];const x={id:uid('CP'),d,a,note:n,settlementType:type,mode:type==='cash'?mode:'',ref,allocations:[],source:'unallocated',createdAt:new Date().toISOString()};p.pay.push(x);
+ audit('PAYOUT_RECORDED','commission',pid,`${inr(a)} unallocated ${type==='setoff'?'set-off':'cash payment'} on ${d}${mode&&type==='cash'?' via '+mode:''}${ref?' · Ref '+ref:''} · ${x.id}${duplicate?' · duplicate warning acknowledged':''}`);sv();toast(type==='setoff'?'Partner set-off recorded':'Partner cash payment recorded');pDet(pid);
+}
+function payoutDel(lid,pid){
+ const partner=(D.p||[]).find(p=>(p.pay||[]).some(y=>y.id===pid));
+ if(partner){const x=partner.pay.find(y=>y.id===pid);if(!x||x.reversed)return;if(!confirm('Reverse this '+(x.settlementType==='setoff'?'set-off / adjustment':'cash commission payment')+'? The original settlement will remain in the ledger and activity history.'))return;x.reversed=true;x.reversedAt=new Date().toISOString();audit('PAYOUT_REVERSED','commission',partner.id,`${inr(x.a)} ${x.settlementType==='setoff'?'set-off':'cash payment'} ${pid}`);sv();lid?lDet(lid):pDet(partner.id);return;}
+ const l=Ln(lid),x=(l?.commPays||[]).find(y=>y.id===pid);if(!x||x.reversed)return;if(!confirm('Reverse this legacy commission payout?'))return;x.reversed=true;x.reversedAt=new Date().toISOString();audit('PAYOUT_REVERSED','commission',l.id,`${inr(x.a)} legacy payout ${pid}`);sv();lDet(lid);
+}
+function payoutRc(lid,pid){
+ const partner=(D.p||[]).find(p=>(p.pay||[]).some(y=>y.id===pid));
+ if(partner){const x=partner.pay.find(y=>y.id===pid),alloc=lid?(x.allocations||[]).find(a=>a.loanId===lid):null,l=alloc?Ln(alloc.loanId):null,amount=alloc?Number(alloc.amount)||0:Number(x.a)||0;
+  const rows=[['Partner',partner.name],['Payout date',fd(x.d)],[x.settlementType==='setoff'?'Set-off amount':'Cash amount',inr(amount),1],['Settlement type',x.settlementType==='setoff'?'Set-off / adjustment':'Cash payment'],['Allocation',alloc&&l?`${no(l)} · ${B(l.bid).name}`:(x.allocations?.length?'Allocated across linked loans':'Unallocated partner payout')],['Payment method',x.settlementType==='setoff'?'Not applicable':(x.mode||'Not recorded')],['Reference',x.ref||''],['Note',x.note],['UPI',partner.upi]];
+  if(l)rows.splice(1,0,['Borrower',B(l.bid).name],['Loan',no(l)]);
+  rc(mk((x.settlementType==='setoff'?'Commission Set-off Record':'Commission Payout Receipt'),'CP-'+pid.slice(-5).toUpperCase(),rows,(x.settlementType==='setoff'?['Recorded by','Acknowledged by']:['Paid by','Received by'])),'commission-'+partner.name);return;
+ }
+ const l=Ln(lid),x=(l?.commPays||[]).find(y=>y.id===pid);if(!l||!x)return;const p=Pt(l.pid);rc(mk('Commission Payout Receipt','CP-'+pid.slice(-5).toUpperCase(),[['Partner',p.name],['Borrower',B(l.bid).name],['Loan',no(l)],['Payout date',fd(x.d)],['Amount paid',inr(x.a),1],['Note',x.note],['UPI',p.upi]],['Paid by','Received by']),'commission-'+p.name);
+}
 function bl(){const v=D.b.filter(b=>b.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
- return v.length?v.map(b=>{const c=D.l.filter(l=>l.bid===b.id).map(l=>calc(l)),o=c.reduce((s,x)=>s+Math.max(x.bal,0),0),od=c.some(x=>x.st==='Overdue');
+ return v.length?v.map(b=>{const c=D.l.filter(l=>l.bid===b.id).map(l=>calc(l)),o=money(c.reduce((s,x)=>s+(x.st==='Bad'?0:Math.max(x.bal,0)),0)),od=c.some(x=>x.st==='Overdue');
  return`<div class="row" onclick="bDet('${b.id}')"><div class="av">${esc(b.name[0])}</div><div><div class="n">${esc(b.name)}</div><div class="s">${esc(b.phone||'No phone')} · ${c.length} loan${c.length==1?'':'s'}</div></div>
  <div class="r"><b>${inr(o)}</b>${od?'<div><span class="b Overdue">Overdue</span></div>':''}</div></div>`}).join(''):'<div class="em">No borrowers yet. Tap “+ Add”.</div>'}
 function bor(){return`<input placeholder="Search borrowers…" oninput="q=this.value.toLowerCase();$('#lst').innerHTML=bl()"><div style="height:12px"></div><div id="lst">${bl()}</div>`}
-function ll(){const o={Overdue:0,Active:1,Closed:2,Bad:3},v=D.l.filter(l=>!l.archived).map(l=>({l,c:calc(l)})).filter(x=>(fl==='All'||x.c.st===fl)&&B(x.l.bid).name.toLowerCase().includes(q)).sort((a,b)=>o[a.c.st]-o[b.c.st]||a.c.due.localeCompare(b.c.due));
+function ll(){const o={Overdue:0,Active:1,Closed:2,Bad:3},v=D.l.filter(l=>fl==='Archived'?!!l.archived:!l.archived).map(l=>({l,c:calc(l)})).filter(x=>(fl==='All'||fl==='Archived'||x.c.st===fl)&&B(x.l.bid).name.toLowerCase().includes(q)).sort((a,b)=>(o[a.c.st]??4)-(o[b.c.st]??4)||a.c.due.localeCompare(b.c.due));
  return v.length?v.map(x=>lcard(x.l,x.c)).join(''):'<div class="em">No loans here.</div>'}
-function loans(){return`<input placeholder="Search by borrower…" oninput="q=this.value.toLowerCase();$('#lst').innerHTML=ll()"><div class="chips">${['All','Active','Overdue','Closed','Bad'].map(s=>`<span class="chip ${fl===s?'on':''}" onclick="fl='${s}';render()">${s}</span>`).join('')}</div><div id="lst">${ll()}</div>`}
+function loans(){return`<input placeholder="Search by borrower…" oninput="q=this.value.toLowerCase();$('#lst').innerHTML=ll()"><div class="chips">${['All','Active','Overdue','Closed','Bad','Archived'].map(s=>`<span class="chip ${fl===s?'on':''}" onclick="fl='${s}';render()">${s}</span>`).join('')}</div><div id="lst">${ll()}</div>`}
 function render(){$('#v').innerHTML=({home,bor,loans,par})[tab]();$('#ttl').textContent={home:'Overview',bor:'Borrowers',loans:'Loans',par:'Partners'}[tab];
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));$('#fab').textContent=tab==='par'?'+ Partner':tab==='bor'?'+ Borrower':'+ Loan';$('#fab').onclick=()=>tab==='par'?pForm():tab==='bor'?bForm():lForm()}
 const go=t=>{tab=t;q='';fl='All';render();scrollTo(0,0)};
@@ -297,18 +433,18 @@ function bDet(id){const b=B(id),ls=D.l.filter(l=>l.bid===id),kv=(a,x)=>x?`<div c
  <div style="margin-top:8px">${kv('Address',b.addr)}${kv('ID proof',b.idp)}${kv('Usual guarantor',[b.gname,b.gphone].filter(Boolean).join(' · '))}${kv('Partner',b.pid?Pt(b.pid).name:'')}${kv('Notes',b.notes)}</div>${docSection('borrower',id,b.identityDocs)}
  <div class="bar"><button class="btn p" onclick="lForm('${id}')">+ New loan</button><button class="btn" onclick="bForm('${id}')">Edit</button><button class="btn d" onclick="bDel('${id}')">Delete</button></div>
  <h3>Loans (${ls.length})</h3>${ls.length?ls.map(l=>lcard(l,calc(l))).join(''):'<div class="em">No loans yet</div>'}`)}
-window.bDet=bDet;function bDel(id){if(D.l.some(l=>l.bid===id))return alert('Delete this borrower’s loans first.');if(!confirm('Delete this borrower?'))return;audit('BORROWER_DELETED','borrower',id,B(id).name);D.b=D.b.filter(b=>b.id!==id);sv();sh.close()}
+window.bDet=bDet;function bDel(id){if(D.l.some(l=>l.bid===id))return alert('Archive or resolve this borrower’s loans first.');if((B(id).identityDocs||[]).length)return alert('This borrower has documents in private storage. Delete the document records first if they are no longer required, then delete the borrower.');if(!confirm('Delete this borrower?'))return;audit('BORROWER_DELETED','borrower',id,B(id).name);D.b=D.b.filter(b=>b.id!==id);sv();sh.close()}
 
 /* ---------- loan ---------- */
-function lForm(bid,id){if(!D.b.length)return bForm();const l=id?Ln(id):{};bid=bid||l.bid||D.b[0].id;const pp=id?(l.pid||''):(B(bid).pid||''),ct=id?(l.commissionType||(l.commissionAmount!=null?'fixed':'fixed')):'fixed',cv=id?(l.commissionValue!=null?l.commissionValue:(l.commissionAmount!=null?l.commissionAmount:(calc(l).com||0))):'',rv=l.per==='y'?+(l.rate/12).toFixed(4):l.rate;
+function lForm(bid,id){if(!D.b.length)return bForm();const l=id?Ln(id):{};bid=bid||l.bid||D.b[0].id;const pp=id?(l.pid||''):(B(bid).pid||''),ct=id?(l.commissionType||(l.cpct!=null?'percent':'fixed')):'fixed',cv=id?(l.commissionValue!=null?l.commissionValue:(l.commissionAmount!=null?l.commissionAmount:(l.cpct!=null?l.cpct:(calc(l).com||0)))):'',rv=l.per==='y'?+(l.rate/12).toFixed(4):l.rate;
  S(`<h2>${id?'Edit':'New'} loan</h2><form onsubmit="lSave(event,'${id||''}')">
  ${sel('lb','Borrower',D.b.map(b=>[b.id,esc(b.name)]),bid,id?'disabled':'onchange=fill()')}
- <div class="g2">${f('la','Loan amount ₹ *',l.amt,'type=number min=1 step=any required oninput=pv()')}${f('ld','Disbursed on *',l.date||today(),'type=date required oninput=pv()')}
+ <div class="g2">${f('la','Loan amount ₹ *',l.amt,'type=number min=1 step=0.01 required oninput=pv()')}${f('ld','Disbursed on *',l.date||today(),'type=date required oninput=pv()')}
  ${f('lr','Interest % per month *',rv,'type=number min=0 step=any required oninput=pv()')}${sel('lm','Disbursed via',MODES,l.mode||'Cash')}
  ${f('lt','Tenure: months',l.months==null?'':l.months,'type=number min=0 step=1 inputmode=numeric oninput=pv()')}${f('ltd','and days',l.days||'','type=number min=0 step=1 inputmode=numeric oninput=pv()')}</div>
  <div class="pv" id="pv"></div>${D.p.length?`<div class="g2">${sel('lpid','Partner',[['','None (direct)'],...D.p.map(p=>[p.id,esc(p.name)])],pp,'onchange=pv()')}${sel('lct','Commission type',[['fixed','Fixed amount (₹)'],['percent','Percentage of total loan interest (%)']],ct,'onchange=pv()')}</div>${f('lcom','Commission value',cv,'type=number min=0 step=any oninput=pv()')}<div class="s">Percentage commission is calculated on the loan’s total scheduled interest. Commission becomes earned only after full repayment.</div>`:''}${f('lu','Purpose',l.purpose)}
- <div class="g2">${f('lc','Collateral',l.collateral)}${f('lcv','Collateral value ₹',l.cval||'','type=number step=any')}${f('lg','Guarantor',l.gname)}${f('lgp','Guarantor phone',l.gphone,'type=tel')}
- ${f('ldc','Document / pronote no.',l.docs)}${f('lch','Other charges ₹',l.chg||'','type=number step=any oninput=pv()')}</div>${f('ln','Notes',l.notes)}
+ <div class="g2">${f('lc','Collateral',l.collateral)}${f('lcv','Collateral value ₹',l.cval||'','type=number min=0 step=0.01')}${f('lg','Guarantor',l.gname)}${f('lgp','Guarantor phone',l.gphone,'type=tel')}
+ ${f('ldc','Document / pronote no.',l.docs)}${f('lch','Other charges ₹',l.chg||'','type=number min=0 step=0.01 oninput=pv()')}</div>${f('ln','Notes',l.notes)}
  <div class="bar"><button class="btn p">Save</button><button type="button" class="btn" onclick="C()">Cancel</button></div></form>`,id?()=>lDet(id):0);
  if(!id)fill();else pv()}
 function fill(){const b=B($('#lb').value),p=D.l.filter(x=>x.bid===b.id).pop()||{};
@@ -316,32 +452,85 @@ function fill(){const b=B($('#lb').value),p=D.l.filter(x=>x.bid===b.id).pop()||{
  if($('#lpid')){$('#lpid').value=b.pid||'';$('#lcom').value=''}pv()}
 function pv(){const a=+$('#la').value,r=+$('#lr').value,m=+$('#lt').value||0,dy=+$('#ltd').value||0,d=$('#ld').value,ch=+$('#lch').value||0,cv=+($('#lcom')?$('#lcom').value:0)||0,ct=$('#lct')?$('#lct').value:'fixed';
  $('#pv').textContent=a&&(m||dy)&&d?(i=>{const cm=ct==='percent'?i*cv/100:cv;return`Interest ${inr(i)} · Total receivable ${inr(a+i+ch)} · Due ${fd(dueOf({date:d,months:m,days:dy}))}${$('#lpid')&&$('#lpid').value?' · Potential commission '+inr(cm):''}`})(a*r/100*(m+dy/30)):''}
-function lSave(e,id){e.preventDefault();const v=i=>$('#'+i).value.trim(),m=+v('lt')||0,dy=+v('ltd')||0;if(!(m+dy>0))return alert('Enter the tenure in months and/or days');
- const pid=$('#lpid')?$('#lpid').value:'',old=id?Ln(id):null,commissionType=$('#lct')?v('lct'):'fixed',commissionValue=pid?(+v('lcom')||0):0,oldType=old?(old.commissionType||(old.commissionAmount!=null?'fixed':'fixed')):'fixed',oldValue=old?(old.commissionValue!=null?+old.commissionValue:(old.commissionAmount!=null?+old.commissionAmount:0)):0;if(old&&(old.commPays||[]).length&&old.pid!==pid)return alert('This loan already has commission payouts. Its partner cannot be changed.');if(old&&(old.commPays||[]).some(x=>!x.reversed)&&(oldType!==commissionType||oldValue!==commissionValue))return alert('Commission terms cannot be changed after a payout has been recorded. Reverse the payout first.');if(commissionType==='percent'&&commissionValue>100)return alert('Commission percentage cannot exceed 100%.');const d={bid:$('#lb').value,amt:+v('la'),date:v('ld'),rate:+v('lr'),per:'m',months:m,days:dy,mode:v('lm'),purpose:v('lu'),
- collateral:v('lc'),cval:+v('lcv')||0,gname:v('lg'),gphone:v('lgp'),docs:v('ldc'),chg:+v('lch')||0,notes:v('ln'),pid,commissionType,commissionValue};
- if(old){const core=['amt','date','rate','months','days','chg'],changed=core.filter(k=>(+old[k]||0)!==(+d[k]||0));if(old.bad&&changed.length)return alert('Undo the bad-debt write-off before changing the loan amount, rate, tenure, date or charges.');if(livePays(old).length&&changed.length&&!confirm('You are changing '+changed.join(', ')+'. This will recalculate interest and balances for the loan history. Continue?'))return;const before=core.map(k=>k+': '+old[k]).join(', ');Object.assign(old,d);const after=core.map(k=>k+': '+old[k]).join(', ');audit('LOAN_UPDATED','loan',id,`Changed fields: ${changed.join(', ')||'non-financial details'}. Before: ${before}. After: ${after}`)}else{id=uid('L');D.l.push({id,no:++D.n,pays:[],commPays:[],...d});audit('LOAN_CREATED','loan',id,no(Ln(id)))}sv();lDet(id)}
-function lDet(id){const l=Ln(id),c=calc(l),b=B(l.bid);let run=c.tot;const kv=(a,x)=>x?`<div class="kv"><span>${a}</span><span>${x}</span></div>`:'';
- const ps=sp(l).map(p=>{if(!p.reversed)run-=p.a;return`<tr><td>${fd(p.d)}<div class="s">${esc(p.mode||'')}${p.reversed?' · REVERSED':''}</div></td><td>${inr(p.a)}</td><td>${inr(run)}</td><td>${!p.reversed?`${p.i==null?`<a onclick="reconcileP('${id}','${p.id}')" style="color:var(--ac)">Reconcile split</a> `:''}<a onclick="rP('${id}','${p.id}')" style="color:var(--ac)">Receipt</a> <a onclick="dP('${id}','${p.id}')" class="red">Reverse</a>`:''}</td></tr>`}).join('');
+function lSave(e,id){
+ e.preventDefault();const v=i=>$('#'+i).value.trim(),m=Number(v('lt'))||0,dy=Number(v('ltd'))||0;
+ if(!(m+dy>0)||m<0||dy<0||!Number.isInteger(m)||!Number.isInteger(dy))return alert('Enter a valid tenure using non-negative whole months and days.');
+ const amount=money(v('la')),rate=Number(v('lr')),chg=money(v('lch')),date=v('ld');
+ if(!(amount>0&&Number.isFinite(amount)))return alert('Enter a valid loan amount.');
+ if(!(rate>=0&&Number.isFinite(rate)))return alert('Enter a valid interest rate.');
+ if(!date||Number.isNaN(Date.parse(date+'T00:00:00')))return alert('Enter a valid disbursement date.');
+ if(chg<0)return alert('Other charges cannot be negative.');
+ const pid=$('#lpid')?$('#lpid').value:'',old=id?Ln(id):null,commissionType=$('#lct')?v('lct'):'fixed',commissionValue=pid?(Number(v('lcom'))||0):0,
+ oldType=old?(old.commissionType||(old.cpct!=null?'percent':'fixed')):'fixed',oldValue=old?(old.commissionValue!=null?Number(old.commissionValue):(old.commissionAmount!=null?Number(old.commissionAmount):(old.cpct!=null?Number(old.cpct):0))):0,
+ hasPayout=old?loanCommissionPaid(old)>0.001:false;
+ if(old&&hasPayout&&old.pid!==pid)return alert('This loan has an active commission payout in the partner ledger. Reverse that payout before changing its partner.');
+ if(old&&hasPayout&&(oldType!==commissionType||Math.abs(oldValue-commissionValue)>0.001))return alert('Commission terms cannot be changed after a payout has been recorded. Reverse the payout first.');
+ if(commissionValue<0)return alert('Commission cannot be negative.');if(commissionType==='percent'&&commissionValue>100)return alert('Commission percentage cannot exceed 100%.');if(commissionType==='fixed'&&commissionValue>0&&!Number.isFinite(commissionValue))return alert('Enter a valid fixed commission amount.');
+ if(Number(v('lcv'))<0)return alert('Collateral value cannot be negative.');if(date>today())return alert('A loan disbursement date cannot be in the future.');
+ const d={bid:$('#lb').value,amt:amount,date,rate,per:'m',months:m,days:dy,mode:v('lm'),purpose:v('lu'),collateral:v('lc'),cval:Number(v('lcv'))||0,gname:v('lg'),gphone:v('lgp'),docs:v('ldc'),chg,notes:v('ln'),pid,commissionType,commissionValue};
+ if(old&&livePays(old).some(p=>p.d<date))return alert('The revised disbursement date cannot be after an existing repayment date.');if(old&&livePays(old).length){const proposed=calc({...old,...d});if(proposed.bal<-.001)return alert('These revised loan terms would make recorded repayments exceed the new total receivable by '+inr(-proposed.bal)+'. Adjust or reconcile the repayment history first.');}
+ if(old){
+  const core=['amt','date','rate','months','days','chg'],changed=core.filter(k=>(Number(old[k])||0)!==(Number(d[k])||0));
+  if(old.bad&&changed.length)return alert('Undo the bad-debt write-off before changing the loan amount, rate, tenure, date or charges.');
+  if(hasPayout&&changed.length)return alert('Financial loan terms cannot be changed after commission has been settled against this loan. Reverse the relevant commission settlement first, then make the correction.');
+  if(livePays(old).length&&changed.length&&!confirm('You are changing '+changed.join(', ')+'. This will recalculate interest and balances for the loan history. Continue?'))return;
+  const before={amt:old.amt,date:old.date,rate:old.rate,months:old.months,days:old.days,chg:old.chg,pid:old.pid||'',commissionType:oldType,commissionValue:oldValue};
+  const after={amt:d.amt,date:d.date,rate:d.rate,months:d.months,days:d.days,chg:d.chg,pid:d.pid,commissionType:d.commissionType,commissionValue:d.commissionValue};
+  const auditFields=Object.keys(after).filter(k=>String(before[k]??'')!==String(after[k]??'')),auditDiff=auditFields.map(k=>`${k}: ${before[k]??'(none)'} → ${after[k]??'(none)'}`).join('; ');
+  Object.assign(old,d);audit('LOAN_UPDATED','loan',id,auditDiff||'Non-financial loan details updated');
+ }else{id=uid('L');D.l.push({id,no:++D.n,pays:[],commPays:[],...d});audit('LOAN_CREATED','loan',id,no(Ln(id)));}
+ sv();lDet(id);
+}
+function lDet(id){const l=Ln(id),c=calc(l),b=B(l.bid);let run=c.tot;const loanPayoutRows=loanPayoutHistory(l);const partnerPayable=l.pid?pStat(l.pid).payable:0,loanPayoutRoom=l.pid?Math.min(Math.max(0,c.com-loanCommissionPaid(l)),partnerPayable):0;const kv=(a,x)=>x?`<div class="kv"><span>${a}</span><span>${x}</span></div>`:'';
+ const ps=sp(l).map(p=>{if(!p.reversed)run-=p.a;return`<tr><td>${fd(p.d)}<div class="s">${esc(p.mode||'')}${p.reversed?' · REVERSED':''}</div></td><td>${inr(p.a)}</td><td>${inr(run)}</td><td>${!p.reversed?`<a onclick="reconcileP('${id}','${p.id}')" style="color:var(--ac)">${p.i==null?'Reconcile split':'Edit split'}</a> <a onclick="rP('${id}','${p.id}')" style="color:var(--ac)">Receipt</a> <a onclick="dP('${id}','${p.id}')" class="red">Reverse</a>`:''}</td></tr>`}).join('');
  S(`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h2 onclick="bDet('${l.bid}')" style="color:var(--ac)">${esc(b.name)}</h2><span class="s">${no(l)}</span></div>${tag(c)}</div>
  <div class="big ${c.bal>0?'':'grn'}">${inr(c.bal)}</div><div class="s">balance of ${inr(c.tot)} receivable</div>
  <div style="margin-top:10px">${kv('Loan amount',inr(l.amt))}${kv('Interest',`${l.rate}% per ${l.per==='y'?'year':'month'} × ${tl(l)} = ${inr(c.int)}`)}${kv('Other charges',l.chg?inr(l.chg):'')}
  ${kv('Disbursed',fd(l.date)+(l.mode?' · '+esc(l.mode):''))}${kv('Due date',fd(c.due))}${kv('Repaid',inr(c.paid))}${kv('Principal collected',inr(c.principalCollected))}${kv('Interest collected',inr(c.ci)+(l.pays.some(p=>p.i==null&&!p.reversed)?' (includes historical estimate)':''))}${kv('Purpose',esc(l.purpose))}
- ${kv('Collateral',esc(l.collateral)+(l.cval?' ('+inr(l.cval)+')':''))}${kv('Guarantor',esc([l.gname,l.gphone].filter(Boolean).join(' · ')))}${kv('Documents',esc(l.docs))}${l.pid?kv('Partner',esc(Pt(l.pid).name)+' · commission for this loan '+inr(c.com)+' · paid '+inr(loanCommissionPaid(l))+' · pending '+inr(Math.max(0,c.com-loanCommissionPaid(l)))):''}${l.bad?kv('Bad debt','marked '+fd(l.bad.d)+' · principal written off '+inr(l.bad.principal||0)+' · net loss '+inr(c.bd)):''}${kv('Notes',esc(l.notes))}</div>
- ${l.pid?`<h3>Partner commission & payouts</h3><div class="kv"><span>Commission basis</span><b>${l.commissionType==='percent'?`${esc(l.commissionValue||0)}% of total interest`:'Fixed amount'}</b></div><div class="kv"><span>Potential commission</span><b>${inr(c.potentialCom)}</b></div><div class="kv"><span>Earned commission</span><b>${inr(c.com)}</b></div><div class="kv"><span>Paid</span><span>${inr(loanCommissionPaid(l))}</span></div><div class="kv"><span>Payable</span><b>${inr(Math.max(0,c.com-loanCommissionPaid(l)))}</b></div><div class="s">${c.eligible?'Loan fully repaid. Commission is earned.':l.bad?'Loan written off. No commission is earned.':'Commission is not earned until the client fully repays this loan.'}</div>${loanCommissionPaid(l)>c.com?`<div class="s red">Attention: recorded payouts exceed currently earned commission. This may be a historical payout or a repayment reversal. Review the payout history.</div>`:''}${(l.commPays||[]).length?(l.commPays||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="kv"><span>${fd(x.d)}<div class="s">${esc(x.note||'')}${x.reversed?' · REVERSED':''}</div></span><span>${inr(x.a)} ${!x.reversed?`<a onclick="payoutRc('${id}','${x.id}')" style="color:var(--ac)">Receipt</a> <a class="red" onclick="payoutDel('${id}','${x.id}')">Reverse</a>`:''}</span></div>`).join(''):''}<div class="g2" style="margin-top:10px"><input id="cpd" type="date" value="${today()}"><input id="cpa" type="number" min="0.01" step="any" max="${Math.max(0,c.com-loanCommissionPaid(l))}" placeholder="Payout ₹"></div><input id="cpn" placeholder="Payout note / reference (optional)" style="margin-top:8px"><div class="bar"><button class="btn p" onclick="payoutAdd('${id}')" ${!c.eligible||c.com-loanCommissionPaid(l)<=0?'disabled':''}>Record commission payout</button><button class="btn" onclick="$('#cpa').value=Math.max(0,${c.com-loanCommissionPaid(l)})" ${!c.eligible?'disabled':''}>Remaining commission</button></div>`:''}
+ ${kv('Collateral',esc(l.collateral)+(l.cval?' ('+inr(l.cval)+')':''))}${kv('Guarantor',esc([l.gname,l.gphone].filter(Boolean).join(' · ')))}${kv('Documents',esc(l.docs))}${l.pid?kv('Partner',esc(Pt(l.pid).name)+' · commission for this loan '+inr(c.com)+' · settled '+inr(loanCommissionPaid(l))+' · pending '+inr(Math.max(0,c.com-loanCommissionPaid(l)))):''}${l.bad?kv('Bad debt','marked '+fd(l.bad.d)+' · principal written off '+inr(l.bad.principal||0)+' · net loss '+inr(c.bd)):''}${kv('Notes',esc(l.notes))}</div>
+ ${l.pid?`<h3>Partner commission & payouts</h3><div class="kv"><span>Commission basis</span><b>${(l.commissionType==='percent'||(l.commissionType==null&&l.cpct!=null))?`${esc(l.commissionValue??l.cpct??0)}% of total interest`:'Fixed amount'}</b></div><div class="kv"><span>Potential commission</span><b>${inr(c.potentialCom)}</b></div><div class="kv"><span>Earned commission</span><b>${inr(c.com)}</b></div><div class="kv"><span>Settled (cash + set-off)</span><span>${inr(loanCommissionPaid(l))}</span></div><div class="kv"><span>Payable</span><b>${inr(Math.max(0,c.com-loanCommissionPaid(l)))}</b></div><div class="s">${c.eligible?'Loan fully repaid. Commission is earned.':l.bad?'Loan written off. No commission is earned.':'Commission is not earned until the client fully repays this loan.'}</div>${loanCommissionPaid(l)>c.com?`<div class="s red">Attention: recorded payouts exceed currently earned commission. This may be a historical payout or a repayment reversal. Review the payout history.</div>`:''}${loanPayoutRows.some(x=>x.needsReview)?`<div class="t" style="margin-top:8px;border-color:#9a7136"><b style="font-size:14px">Historical payout needs review</b><div class="s">A legacy payout could not be safely matched or allocated. It is excluded from this loan's settled total until reviewed. New commission payouts for this partner are blocked while this warning remains.</div></div>`:''}${loanPayoutRows.length?loanPayoutRows.map(x=>`<div class="kv"><span>${fd(x.d)}<div class="s">${esc(x.note||'')}${x.mode?' · '+esc(x.mode):''}${x.ref?' · Ref '+esc(x.ref):''} · ${x.needsReview?'Needs review':x.settlementType==='setoff'?'Set-off':'Cash paid'} · Partner ledger${x.reversed?' · REVERSED':''}</div></span><span>${inr(x.a)} ${!x.reversed?`<a onclick="payoutRc('${id}','${x.id}')" style="color:var(--ac)">Receipt</a> <a class="red" onclick="payoutDel('${id}','${x.id}')">Reverse</a>`:''}</span></div>`).join(''):''}<div class="s">The partner ledger is the source of truth. Any unallocated partner payout is reflected in the partner’s overall payable balance.</div><div class="g2" style="margin-top:10px"><input id="cpd" type="date" value="${today()}"><input id="cpa" type="number" min="0.01" step="0.01" max="${loanPayoutRoom.toFixed(2)}" placeholder="Amount ₹"></div><select id="cpt" style="margin-top:8px" onchange="$('#cpmode').disabled=this.value==='setoff'"><option value="cash">Cash paid</option><option value="setoff">Set-off / adjustment</option></select><div class="g2" style="margin-top:8px"><select id="cpmode">${MODES.map(m=>`<option>${m[0]}</option>`).join('')}</select><input id="cpref" placeholder="UTR / reference (optional)"></div><input id="cpn" placeholder="Payment / set-off note" style="margin-top:8px"><div class="bar"><button class="btn p" onclick="payoutAdd('${id}')" ${!c.eligible||loanPayoutRoom<=0.001||(l.pid&&pStat(l.pid).reviewCount)?'disabled':''}>Record commission payout</button><button class="btn" onclick="$('#cpa').value='${loanPayoutRoom.toFixed(2)}'" ${!c.eligible||loanPayoutRoom<=0.001?'disabled':''}>Remaining payable</button></div>`:''}
  ${docSection('loan',id,l.documents)}
- <h3>Repayments</h3>${ps?`<table><tr><th>Date</th><th>Paid</th><th>Balance</th><th></th></tr>${ps}</table>`:'<div class="s">No payments yet</div>'}
- <div class="g2" style="margin-top:12px"><input id="pd" type="date" value="${today()}"><input id="pa" type="number" min="1" step="any" placeholder="Amount ₹" oninput="suggestAlloc('${id}')">
+ <h3>Repayments</h3>${repaymentAllocationIssues(l).length?`<div class="t" style="margin-bottom:10px;border-color:#9a7136"><b style="font-size:14px">Repayment allocation needs correction</b><div class="s">${repaymentAllocationIssues(l).length} payment split(s) allocate more than the recorded payment amount. Use Edit split on the affected repayment before relying on the interest and principal breakdown.</div></div>`:''}${ps?`<table><tr><th>Date</th><th>Paid</th><th>Balance</th><th></th></tr>${ps}</table>`:'<div class="s">No payments yet</div>'}
+ <div class="g2" style="margin-top:12px"><input id="pd" type="date" value="${today()}"><input id="pa" type="number" min="0.01" step="0.01" placeholder="Amount ₹" oninput="suggestAlloc('${id}')">
  <select id="pm">${MODES.map(m=>`<option>${m[0]}</option>`).join('')}</select><input id="pr2" placeholder="Reference (optional)"></div>
- <div class="g2"><div><label>Interest portion ₹</label><input id="pi" type="number" min="0" step="any" value="" placeholder="Auto" oninput="showAlloc()"></div><div><label>Other charges portion ₹</label><input id="pch" type="number" min="0" step="any" value="" placeholder="Auto" oninput="showAlloc()"></div></div><div class="s" id="allocHint">For new payments, interest and charges are allocated first by default. Edit the split if needed. The balance is allocated to principal.</div>
+ <div class="g2"><div><label>Interest portion ₹</label><input id="pi" type="number" min="0" step="0.01" value="" placeholder="Auto" oninput="showAlloc()"></div><div><label>Other charges portion ₹</label><input id="pch" type="number" min="0" step="0.01" value="" placeholder="Auto" oninput="showAlloc()"></div></div><div class="s" id="allocHint">For new payments, interest and charges are allocated first by default. Edit the split if needed. The balance is allocated to principal.</div>
  <div class="bar"><button class="btn p" onclick="aP('${id}')">Record repayment</button>${c.bal>0?`<button class="btn" onclick="$('#pa').value=Math.max(0,${c.bal}).toFixed(2);suggestAlloc('${id}')">Full balance</button>`:''}</div>
- <h3>Receipts & reminders</h3><div class="bar" style="margin-top:0"><button class="btn" onclick="rD('${id}')">Loan receipt</button><button class="btn" onclick="rS('${id}')">Statement</button><button class="btn" onclick="ics([Ln('${id}')])">Calendar reminder</button>${waBtn(l,'WhatsApp reminder')}</div>
- <div class="bar" style="margin-top:22px"><button class="btn" onclick="lForm('${l.bid}','${id}')">Edit</button><button class="btn d" onclick="lDel('${id}')">Archive</button>${l.bad?`<button class="btn" onclick="badSet('${id}',0)">Undo bad debt</button>`:`<button class="btn" onclick="badSet('${id}',1)">Mark bad debt</button>`}<button class="btn" onclick="sh.close()" style="margin-left:auto">Close</button></div>`)}
-window.lDet=lDet;function reconcileP(id,pid){const l=Ln(id),p=l.pays.find(x=>x.id===pid);if(!p||p.reversed||p.i!=null)return;const rawI=prompt('Enter the interest portion of this historical payment ('+inr(p.a)+')','0');if(rawI===null)return;const i=+rawI,rawCh=prompt('Enter the other-charges portion','0');if(rawCh===null)return;const ch=+rawCh,pr=p.a-i-ch;if(!Number.isFinite(i)||!Number.isFinite(ch)||i<0||ch<0||pr<-.001)return alert('Invalid allocation. Interest and charges cannot exceed the payment.');const old='estimated interest '+inr(calc(l).ci);p.i=i;p.ch=ch;p.p=Math.max(0,pr);p.reconciledAt=new Date().toISOString();audit('REPAYMENT_ALLOCATION_RECONCILED','loan',id,`Payment ${pid}: interest ${inr(i)}, charges ${inr(ch)}, principal ${inr(p.p)}; previous ${old}`);sv();lDet(id)}
+ <h3>Receipts & reminders</h3><div class="bar" style="margin-top:0"><button class="btn" onclick="rD('${id}')">Loan receipt</button><button class="btn" onclick="rS('${id}')">Statement</button>${!l.archived&&c.st!=='Bad'?`<button class="btn" onclick="ics([Ln('${id}')])">Calendar reminder</button>${waBtn(l,'WhatsApp reminder')}`:''}</div>
+ <div class="bar" style="margin-top:22px"><button class="btn" onclick="lForm('${l.bid}','${id}')">Edit</button>${!l.archived?`<button class="btn d" onclick="lDel('${id}')">Archive</button>`:''}${l.bad?`<button class="btn" onclick="badSet('${id}',0)">Undo bad debt</button>`:`<button class="btn" onclick="badSet('${id}',1)">Mark bad debt</button>`}${l.archived?`<button class="btn p" onclick="lRestore('${id}')">Restore from archive</button>`:''}<button class="btn" onclick="sh.close()" style="margin-left:auto">Close</button></div>`)}
+window.lDet=lDet;function reconcileP(id,pid){
+ const l=Ln(id),p=l?.pays?.find(x=>x.id===pid);if(!p||p.reversed)return;
+ const rawI=prompt('Enter the interest portion of this payment ('+inr(p.a)+')',String(p.i??'0'));if(rawI===null)return;const i=money(rawI);
+ const rawCh=prompt('Enter the other-charges portion',String(p.ch??'0'));if(rawCh===null)return;const ch=money(rawCh),pr=money(Number(p.a)-i-ch);
+ const othersCalc=calc({...l,pays:(l.pays||[]).filter(x=>x.id!==pid)});
+ if(!Number.isFinite(i)||!Number.isFinite(ch)||i<0||ch<0||pr<-.001)return alert('Invalid allocation. Interest and charges cannot exceed the payment.');
+ if(i>Math.max(0,othersCalc.int-othersCalc.ci)+0.001)return alert('This would allocate more interest than remains after the other repayments.');
+ if(ch>Math.max(0,(Number(l.chg)||0)-othersCalc.chargesCollected)+0.001)return alert('This would allocate more than the other charges remaining after the other repayments.');
+ if(pr>Math.max(0,(Number(l.amt)||0)-othersCalc.principalCollected)+0.001)return alert('This would allocate more principal than remains after the other repayments.');
+ const old=`previous split: interest ${p.i==null?'estimated':inr(p.i)}, charges ${p.ch==null?'estimated':inr(p.ch)}, principal ${p.p==null?'estimated':inr(p.p)}`;p.i=i;p.ch=ch;p.p=Math.max(0,pr);p.reconciledAt=new Date().toISOString();audit('REPAYMENT_ALLOCATION_RECONCILED','loan',id,`Payment ${pid}: interest ${inr(i)}, charges ${inr(ch)}, principal ${inr(p.p)}; ${old}`);sv();lDet(id);
+}
+function repaymentAllocationIssues(l){return livePays(l).filter(p=>{const has=p.i!=null||p.p!=null||p.ch!=null;if(!has)return false;const allocated=money((p.i==null?0:Number(p.i)||0)+(p.p==null?0:Number(p.p)||0)+(p.ch==null?0:Number(p.ch)||0));return allocated>money(p.a)+0.001})}
 function suggestAlloc(id){const l=Ln(id),a=+$('#pa').value||0,c=calc(l),i=l.bad?0:Math.min(a,c.interestOutstanding),left=a-i,ch=l.bad?0:Math.min(left,Math.max(0,(l.chg||0)-c.chargesCollected));$('#pi').value=i.toFixed(2);$('#pch').value=ch.toFixed(2);showAlloc()}
 function showAlloc(){const a=+$('#pa').value||0,i=+$('#pi').value||0,ch=+$('#pch').value||0,p=a-i-ch;$('#allocHint').textContent=`Interest ${inr(i)} · Other charges ${inr(ch)} · Principal / recovery ${inr(p)}${p<0?' · Allocation exceeds payment':''}`;}
-function aP(id){const l=Ln(id),a=+$('#pa').value,d=$('#pd').value;if(!(a>0&&d))return alert('Enter date and amount');const c=calc(l),i=$('#pi').value===''?(l.bad?0:Math.min(a,c.interestOutstanding)):+$('#pi').value,ch=$('#pch').value===''?(l.bad?0:Math.min(Math.max(0,a-i),Math.max(0,(l.chg||0)-c.chargesCollected))):+$('#pch').value,pr=a-i-ch;if(i<0||ch<0||pr<-.001)return alert('Interest and charges allocations cannot exceed the payment amount.');if(a>Math.max(0,c.bal)+.001)return alert('Payment exceeds the outstanding balance of '+inr(Math.max(0,c.bal))+'.');if(i>c.interestOutstanding+.001)return alert('Interest allocation exceeds outstanding interest of '+inr(c.interestOutstanding)+'.');if(ch>Math.max(0,(l.chg||0)-c.chargesCollected)+.001)return alert('Charges allocation exceeds outstanding charges.');const p={id:uid('P'),d,at:new Date().toISOString(),a,i,ch,p:Math.max(0,pr),mode:$('#pm').value,ref:$('#pr2').value.trim()};l.pays.push(p);audit('REPAYMENT_RECORDED','loan',id,`${inr(a)}: interest ${inr(i)}, charges ${inr(ch)}, principal ${inr(p.p)}`);sv();lDet(id);rP(id,p.id)}
-function dP(id,pid){if(!confirm('Reverse this repayment? It will remain in the audit history and the loan balance will be recalculated.'))return;const l=Ln(id),p=l.pays.find(x=>x.id===pid);if(!p||p.reversed)return;p.reversed=true;p.reversedAt=new Date().toISOString();audit('REPAYMENT_REVERSED','loan',id,`${inr(p.a)} payment ${pid}`);sv();lDet(id)}
-function lDel(id){const l=Ln(id);if(!l||l.archived)return;if(!confirm('Archive this loan? Its financial history will be retained and it will be hidden from the active loan list.'))return;l.archived=true;l.archivedAt=new Date().toISOString();audit('LOAN_ARCHIVED','loan',id,no(l));sv();sh.close();render()}
+function aP(id){
+ const l=Ln(id),a=money($('#pa').value),d=$('#pd').value;if(!l)return alert('Loan not found.');
+ if(!(a>0&&Number.isFinite(a)&&d))return alert('Enter a valid date and amount.');
+ if(d<l.date)return alert('A repayment date cannot be before the loan disbursement date.');if(d>today())return alert('A repayment date cannot be in the future.');
+ const c=calc(l),i=money($('#pi').value===''?(l.bad?0:Math.min(a,c.interestOutstanding)):Number($('#pi').value)),ch=money($('#pch').value===''?(l.bad?0:Math.min(Math.max(0,a-i),Math.max(0,(Number(l.chg)||0)-c.chargesCollected))):Number($('#pch').value)),pr=money(a-i-ch);
+ if(!Number.isFinite(i)||!Number.isFinite(ch)||i<0||ch<0||pr<-.001)return alert('Interest and charges allocations cannot exceed the payment amount.');
+ if(a>money(Math.max(0,c.bal))+.001)return alert('Payment exceeds the outstanding balance of '+inr(Math.max(0,c.bal))+'.');
+ if(i>c.interestOutstanding+.001)return alert('Interest allocation exceeds outstanding interest of '+inr(c.interestOutstanding)+'.');
+ if(ch>Math.max(0,(Number(l.chg)||0)-c.chargesCollected)+.001)return alert('Charges allocation exceeds outstanding charges.');
+ if(pr>c.principalOutstanding+.001)return alert('Principal allocation exceeds the principal still outstanding. Adjust the interest/charges split or reconcile the earlier payments.');
+ const p={id:uid('P'),d,at:new Date().toISOString(),a:money(a),i:money(i),ch:money(ch),p:money(Math.max(0,pr)),mode:$('#pm').value,ref:$('#pr2').value.trim()};l.pays.push(p);audit('REPAYMENT_RECORDED','loan',id,`${inr(a)}: interest ${inr(i)}, charges ${inr(ch)}, principal ${inr(p.p)}`);sv();lDet(id);rP(id,p.id);
+}
+function dP(id,pid){
+ const l=Ln(id),p=l?.pays?.find(x=>x.id===pid);if(!l||!p||p.reversed)return;
+ const allocated=l.pid?loanCommissionPaid(l):0,warning=allocated>0.001?'\n\nThis loan also has '+inr(allocated)+' of partner commission settlements allocated to it. Reversing the repayment may make the commission unearned and create an over-settlement that must be reviewed or reversed separately.':'';
+ if(!confirm('Reverse this repayment? It will remain in the activity history and the loan balance will be recalculated.'+warning))return;
+ p.reversed=true;p.reversedAt=new Date().toISOString();audit('REPAYMENT_REVERSED','loan',id,`${inr(p.a)} payment ${pid}`);sv();lDet(id)
+}
+function lDel(id){const l=Ln(id);if(!l||l.archived)return;if(!confirm('Archive this loan from the active list? Its financial history and outstanding balance remain included in financial totals. It will appear under Loans → Archived and can be restored.'))return;l.archived=true;l.archivedAt=new Date().toISOString();audit('LOAN_ARCHIVED','loan',id,no(l));sv();sh.close();render()}
+function lRestore(id){const l=Ln(id);if(!l||!l.archived)return;l.archived=false;l.restoredAt=new Date().toISOString();audit('LOAN_RESTORED','loan',id,no(l));sv();go('loans');}
 
 /* ---------- receipts ---------- */
 function mk(title,rn,rows,sg){const W=800,P=48,R=46,H=250+rows.length*R+170,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='system-ui,Arial,sans-serif';
@@ -373,7 +562,7 @@ function askN(){Notification.requestPermission().then(()=>{render();ntf()})}
 function ntf(){const a=alerts();if(!a.length||!('Notification'in window)||Notification.permission!=='granted'||localStorage.getItem(NK)===today())return;
  localStorage.setItem(NK,today());const o=a.filter(x=>x.c.st==='Overdue').length;
  navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification('Loan Ledger',{body:(o?o+' overdue · ':'')+(a.length-o)+' due soon',icon:'icon-192.png',badge:'icon-192.png'})).catch(()=>{})}
-function ics(ls){ls=ls.filter(l=>calc(l).st!=='Closed');if(!ls.length)return alert('No open loans.');const z=s=>s.replace(/-/g,''),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+function ics(ls){ls=ls.filter(l=>!l.archived&&!['Closed','Bad'].includes(calc(l).st));if(!ls.length)return alert('No open loans.');const z=s=>s.replace(/-/g,''),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
  let o='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//LoanLedger//EN\r\n';
  ls.forEach(l=>{const c=calc(l),nx=new Date(c.due+'T00:00Z');nx.setUTCDate(nx.getUTCDate()+1);
   o+=`BEGIN:VEVENT\r\nUID:${l.id}@loanledger\r\nDTSTAMP:${st}\r\nDTSTART;VALUE=DATE:${z(c.due)}\r\nDTEND;VALUE=DATE:${z(nx.toISOString().slice(0,10))}\r\nSUMMARY:Loan due - ${B(l.bid).name} (${no(l)})\r\nDESCRIPTION:Check balance in Loan Ledger\r\n`+
@@ -384,29 +573,59 @@ function dl(n,t,x){const a=document.createElement('a');a.href=URL.createObjectUR
 function capitalBalance(){return (D.capital||[]).reduce((s,x)=>s+(x.reversed?0:(x.type==='drawing'?-1:1)*(+x.amount||0)),0)}
 function capitalPanel(){const a=(D.capital||[]).slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||String(y.at||'').localeCompare(String(x.at||'')));
  return `<h3>Capital management</h3><div class="sum">${T('Capital added',inr(a.reduce((s,x)=>s+(!x.reversed&&x.type==='addition'?(+x.amount||0):0),0)))}${T('Drawings',inr(a.reduce((s,x)=>s+(!x.reversed&&x.type==='drawing'?(+x.amount||0):0),0)),'red')}${T('Net capital invested',inr(capitalBalance()))}</div>
- <div class="t" style="margin-top:10px"><b>Record capital transaction</b><div class="g2"><select id="capType"><option value="addition">Capital added</option><option value="drawing">Promoter drawing</option></select><input id="capDate" type="date" value="${today()}"></div><input id="capAmount" type="number" min="0.01" step="any" placeholder="Amount ₹" style="margin-top:8px"><div class="g2"><select id="capMode">${MODES.map(m=>`<option>${m[0]}</option>`).join('')}</select><input id="capRef" placeholder="Reference (optional)"></div><input id="capNote" placeholder="Notes (optional)" style="margin-top:8px"><div class="bar"><button class="btn p" type="button" onclick="capitalAdd()">Save capital entry</button></div></div>
+ <div class="t" style="margin-top:10px"><b>Record capital transaction</b><div class="g2"><select id="capType"><option value="addition">Capital added</option><option value="drawing">Promoter drawing</option></select><input id="capDate" type="date" value="${today()}"></div><input id="capAmount" type="number" min="0.01" step="0.01" placeholder="Amount ₹" style="margin-top:8px"><div class="g2"><select id="capMode">${MODES.map(m=>`<option>${m[0]}</option>`).join('')}</select><input id="capRef" placeholder="Reference (optional)"></div><input id="capNote" placeholder="Notes (optional)" style="margin-top:8px"><div class="bar"><button class="btn p" type="button" onclick="capitalAdd()">Save capital entry</button></div></div>
  <h3>Capital transaction history (${a.filter(x=>!x.reversed).length})</h3>${a.length?a.map(x=>`<div class="kv"><span><b>${x.type==='drawing'?'Promoter drawing':'Capital added'} · ${inr(x.amount)}</b><div class="s">${fd(x.date)} · ${esc(x.mode||'')}${x.ref?' · '+esc(x.ref):''}${x.note?' · '+esc(x.note):''}${x.reversed?' · REVERSED':''}</div></span><span>${!x.reversed?`<a class="red" onclick="capitalReverse('${x.id}')">Reverse</a>`:''}</span></div>`).join(''):'<div class="em">No capital transactions recorded.</div>'}`}
-function capitalAdd(){const type=$('#capType').value,date=$('#capDate').value,amount=+$('#capAmount').value;if(!date||!(amount>0))return alert('Enter a valid date and amount.');const x={id:uid('CAP'),type,date,amount,mode:$('#capMode').value,ref:$('#capRef').value.trim(),note:$('#capNote').value.trim(),at:new Date().toISOString()};D.capital.push(x);audit(type==='drawing'?'CAPITAL_DRAWING_RECORDED':'CAPITAL_ADDED','capital',x.id,`${inr(amount)} on ${date}`);sv();setts()}
+function capitalAdd(){const type=$('#capType').value,date=$('#capDate').value,amount=money($('#capAmount').value);if(!date||!Number.isFinite(amount)||!(amount>0))return alert('Enter a valid date and positive amount.');if(date>today())return alert('A capital transaction date cannot be in the future.');const x={id:uid('CAP'),type,date,amount,mode:$('#capMode').value,ref:$('#capRef').value.trim(),note:$('#capNote').value.trim(),at:new Date().toISOString()};D.capital.push(x);audit(type==='drawing'?'CAPITAL_DRAWING_RECORDED':'CAPITAL_ADDED','capital',x.id,`${inr(amount)} on ${date}`);sv();setts()}
 function capitalReverse(id){const x=(D.capital||[]).find(x=>x.id===id);if(!x||x.reversed)return;if(!confirm('Reverse this capital transaction? The original entry will remain in the history.'))return;x.reversed=true;x.reversedAt=new Date().toISOString();audit('CAPITAL_TRANSACTION_REVERSED','capital',id,`${x.type} ${inr(x.amount)}`);sv();setts()}
 function docSection(type,id,docs){const labels=type==='borrower'?['ID Front','ID Back','Address Proof','Other Identity Document']:['Collateral Photo','Undertaking','Promissory Note','Other Supporting Document'];const safe=JSON.stringify(id);
  return `<h3>${type==='borrower'?'Identity documents':'Loan documents'}</h3>${(docs||[]).length?(docs||[]).map(x=>`<div class="kv"><span><b>${esc(x.label||'Document')}</b><div class="s">${esc(x.name||'Image')} · ${Math.max(1,Math.round((x.size||0)/1024))} KB · ${fd((x.createdAt||'').slice(0,10))}</div></span><span><a onclick="viewDoc('${esc(x.path)}')" style="color:var(--ac)">View</a> <a class="red" onclick="deleteDoc('${type}','${id}','${x.id}')">Delete</a></span></div>`).join(''):'<div class="em">No documents uploaded.</div>'}
  <div class="t" style="margin-top:10px"><label>Document type</label><select id="docLabel_${id}">${labels.map(x=>`<option>${x}</option>`).join('')}</select><div class="g2" style="margin-top:8px"><label class="btn" style="text-align:center">Take photo<input type="file" accept="image/*" capture="environment" style="display:none" onchange="docUpload('${type}','${id}',this.files[0],$('#docLabel_${id}').value);this.value=''"></label><label class="btn" style="text-align:center">Choose photo<input type="file" accept="image/*" style="display:none" onchange="docUpload('${type}','${id}',this.files[0],$('#docLabel_${id}').value);this.value=''"></label></div><div class="s">Images are compressed on this device before upload. Only the signed-in admin can access them.</div></div>`}
 function docUpload(type,id,file,label){if(!file)return;if(!file.type.startsWith('image/'))return alert('Please select an image file.');if(!window.khataUploadDoc)return alert('Document storage is still initialising. Please try again.');window.khataUploadDoc(type,id,file,label)}
 function viewDoc(path){if(!window.khataViewDoc)return alert('Document storage is unavailable.');window.khataViewDoc(path)}
-function deleteDoc(type,id,docId){if(!confirm('Delete this document from the record and Firebase Storage?'))return;if(window.khataDeleteDoc)window.khataDeleteDoc(type,id,docId);else alert('Document storage is unavailable.')}
+function deleteDoc(type,id,docId){if(!confirm('Delete this document permanently from the record and its private storage?'))return;if(window.khataDeleteDoc)window.khataDeleteDoc(type,id,docId);else alert('Document storage is unavailable.')}
 
 function setts(){S(`<h2>Settings</h2>${f('sb','Business name (shown on receipts)',D.s.biz)}<div class="g2">${f('sp','Business phone',D.s.phone,'type=tel')}${f('sr','Alert days before due',D.s.rd,'type=number min=0')}</div>
  ${f('scc','Default country code for phone numbers',D.s.cc||'91','inputmode=numeric')}<label>WhatsApp message template</label>
  <textarea id="stp" rows="10" style="width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);font:inherit;color:var(--tx)">${esc(D.s.tpl||DEFTPL)}</textarea>
  <div class="s">Placeholders: {name} {business} {business_phone} {loan_no} {loan_amount} {interest} {total} {paid} {balance} {disbursed} {due_date} {status}</div>
  <div class="bar" style="margin-top:8px"><button class="btn" type="button" onclick="$('#stp').value=DEFTPL">Reset template</button></div>
- <div class="bar"><button class="btn p" onclick="sSave()">Save</button></div>${capitalPanel()}<h3>Document storage · Google Drive</h3><div class="bar" style="margin-top:0"><span class="s" id="driveStatus">Private app storage · connect when prompted</span><button class="btn" onclick="khataConnectDrive()">Connect Drive</button></div><p class="s">Documents are stored privately in the dedicated Drive account balluagrawal970@gmail.com. Your existing Khata admin login remains separate. Connect this Drive account on each device.</p><h3>Cloud sync</h3><div class="bar" style="margin-top:0">${window.cloud.st==='in'?`<span class="s" style="align-self:center">Signed in as ${esc(window.cloud.email)}</span><button class="btn" onclick="cloudOut()">Sign out</button>`:`<button class="btn p" onclick="cloudIn()">Sign in with Google</button>`}</div>${BETA?`<h3>Beta tools</h3><div class="bar" style="margin-top:0"><button class="btn" onclick="cloudCopyLive()">Copy live data into beta</button></div>`:''}<h3>Alerts & backup</h3><div class="bar" style="margin-top:0">
+ <div class="bar"><button class="btn p" onclick="sSave()">Save</button></div>${capitalPanel()}<h3>Document storage · Google Drive</h3><div class="bar" style="margin-top:0"><span class="s" id="driveStatus">Private app storage · connect when prompted</span><button class="btn" onclick="khataConnectDrive()">Connect Drive</button></div><p class="s">Documents are stored privately in the dedicated Drive account balluagrawal970@gmail.com. Your existing Khata admin login remains separate. Connect this Drive account on each device.</p><h3>Cloud sync</h3><div class="bar" style="margin-top:0">${window.cloud.st==='in'?`<span class="s" style="align-self:center">Signed in as ${esc(window.cloud.email)}</span><button class="btn" onclick="cloudOut()">Sign out</button>`:`<button class="btn p" onclick="cloudIn()">Sign in with Google</button>`}</div>${BETA?`<h3>Beta data protection</h3><div class="t"><b style="font-size:14px">This Beta workspace has its own records</b><div class="s">Do not import the legacy Live dataset here. It is not the source of truth and importing it would replace the current Beta records.</div></div>`:''}<h3>Alerts & backup</h3><div class="bar" style="margin-top:0">
  <button class="btn" onclick="askN()">Enable phone alerts</button><button class="btn" onclick="ics(D.l)">Calendar reminders (all open loans)</button>
- <button class="btn" onclick="dl('lending-backup-'+today()+'.json','application/json',JSON.stringify(D))">Backup</button><button class="btn" onclick="$('#imp').click()">Restore</button><button class="btn" onclick="auditView()">Audit history</button></div>
- <p class="s">Loan data syncs through Firebase. Supporting documents are stored privately in Google Drive. Back up your Khata data regularly.</p>`)}
-function auditView(){const a=(D.a||[]).slice().sort((x,y)=>y.at.localeCompare(x.at));S(`<h2>Audit history</h2><div class="s">New transactions, reversals and key record changes are retained here. Historical records created before this update are not included.</div>${a.length?a.map(x=>`<div class="kv"><span><b>${esc(x.action.replaceAll('_',' '))}</b><div class="s">${new Date(x.at).toLocaleString('en-IN')} · ${esc(x.entity)} · ${esc(x.entityId)}</div></span><span>${esc(x.details)}</span></div>`).join(''):'<div class="em">No audit entries yet.</div>'}<div class="bar"><button class="btn" onclick="setts()">Back to settings</button></div>`)}
-function sSave(){D.s={biz:$('#sb').value.trim(),phone:$('#sp').value.trim(),rd:+$('#sr').value||0,cc:$('#scc').value.trim()||'91',tpl:(t=>t&&t!==DEFTPL?t:'')($('#stp').value.trim())};sv();sh.close()}
-function imp(i){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.b||!d.l)throw 0;if(confirm('Replace ALL current data with this backup?')){D=d;D.p=D.p||[];D.a=D.a||[];D.capital=D.capital||[];D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[]});audit('BACKUP_RESTORED','system','restore','Backup imported');sv();sh.close();render()}}catch(e){alert('Not a valid backup file')}i.value=''};i.files[0]&&r.readAsText(i.files[0])}
+ <button class="btn" onclick="backupNow()">Backup</button><button class="btn" onclick="$('#imp').click()">Restore</button><button class="btn" onclick="auditView()">Activity & change history</button></div>
+ <p class="s">Loan data syncs through Firebase. Supporting documents are stored privately in Google Drive. JSON backups include document references and metadata, not the image files themselves. Back up your Khata data regularly.</p>`)}
+function auditView(){
+ const a=(D.a||[]).slice().sort((x,y)=>String(y.at||'').localeCompare(String(x.at||''))),labels={
+  LOAN_CREATED:'Loan created',LOAN_UPDATED:'Loan details updated',LOAN_ARCHIVED:'Loan archived',LOAN_RESTORED:'Loan restored',
+  BORROWER_CREATED:'Borrower created',BORROWER_UPDATED:'Borrower details updated',BORROWER_DELETED:'Borrower deleted',
+  PARTNER_CREATED:'Partner created',PARTNER_UPDATED:'Partner details updated',PARTNER_DELETED:'Partner deleted',
+  REPAYMENT_RECORDED:'Repayment recorded',REPAYMENT_REVERSED:'Repayment reversed',REPAYMENT_ALLOCATION_RECONCILED:'Historical repayment allocation reconciled',
+  PAYOUT_RECORDED:'Commission payout recorded',PAYOUT_REVERSED:'Commission payout reversed',COMMISSION_PAYOUT_LINKED:'Historical commission record linked',COMMISSION_PAYOUT_MIGRATED:'Commission payout moved to partner ledger',COMMISSION_LEDGER_STANDARDISED:'Commission ledger standardised',COMMISSION_SETTLEMENT_TYPE_NORMALISED:'Historical settlement type classified',COMMISSION_PAYOUT_REVIEW_REQUIRED:'Commission payout needs review',
+  BAD_DEBT_WRITTEN_OFF:'Bad debt written off',BAD_DEBT_REVERSED:'Bad debt write-off reversed',BAD_DEBT_MIGRATED:'Historical bad debt details migrated',
+  CAPITAL_ADDED:'Capital added',CAPITAL_DRAWING_RECORDED:'Promoter drawing recorded',CAPITAL_TRANSACTION_REVERSED:'Capital transaction reversed',
+  DOCUMENT_UPLOADED:'Document uploaded',DOCUMENT_DELETED:'Document deleted',BACKUP_RESTORED:'Backup restored'
+ };
+ S(`<h2>Activity & change history</h2><div class="t" style="margin-bottom:12px"><b style="font-size:15px">This history is automatic</b><div class="s">Keep using Khata normally. The app records supported creations, updates, repayments, payouts and reversals. You do not need to run a separate audit. Use transaction records for money movements and this history to understand what changed. This is an activity log, not an independent audit or bank reconciliation.</div></div>${a.length?a.map(x=>`<div class="kv"><span><b>${esc(labels[x.action]||String(x.action||'Activity').replaceAll('_',' '))}</b><div class="s">${x.at?new Date(x.at).toLocaleString('en-IN'):'Date not recorded'} · ${esc(x.entity||'record')} · ${esc(x.entityId||'')}</div></span><span>${esc(x.details||'')}</span></div>`).join(''):'<div class="em">No activity recorded yet.</div>'}<div class="bar"><button class="btn" onclick="setts()">Back to settings</button></div>`);
+}
+function sSave(){D.s={...D.s,biz:$('#sb').value.trim(),phone:$('#sp').value.trim(),rd:Math.max(0,+$('#sr').value||0),cc:$('#scc').value.trim()||'91',tpl:(t=>t&&t!==DEFTPL?t:'')($('#stp').value.trim())};sv();sh.close()}
+function backupNow(){
+ if(window.cloud.st!=='in'&&!confirm('Cloud status is not confirmed as Synced. This backup will include the current local data on this device only. Continue?'))return;
+ const payload={...D,backupMeta:{environment:BETA?'beta':'live',createdAt:new Date().toISOString(),appVersion:'V7'}};
+ dl('khata-'+(BETA?'beta':'live')+'-backup-'+today()+'.json','application/json',JSON.stringify(payload));
+}
+function imp(i){
+ const r=new FileReader();r.onload=()=>{try{
+  const d=JSON.parse(r.result);if(!d||typeof d!=='object'||!Array.isArray(d.b)||!Array.isArray(d.l)||((d.p!=null)&&!Array.isArray(d.p))||((d.a!=null)&&!Array.isArray(d.a))||((d.capital!=null)&&!Array.isArray(d.capital)))throw new Error('shape');
+  const ids=arr=>{const s=new Set();for(const x of arr){if(!x||typeof x!=='object'||!x.id||s.has(x.id))return false;s.add(x.id)}return true};
+  if(!ids(d.b)||!ids(d.l)||(d.p&&!ids(d.p))||(d.a&&!ids(d.a))||(d.capital&&!ids(d.capital)))throw new Error('ids');
+  if(d.backupMeta?.environment&&d.backupMeta.environment!==(BETA?'beta':'live'))return alert('This is a '+d.backupMeta.environment.toUpperCase()+' backup. It cannot be restored into the '+(BETA?'BETA':'LIVE')+' workspace.');
+  if(!d.backupMeta?.environment&&!confirm('This backup has no Beta/Live environment label. Confirm that it belongs to this workspace before restoring. Continue?'))return;
+  if(!confirm(`Replace current ${D.b.length} borrowers and ${D.l.length} loans with this backup (${d.b.length} borrowers, ${d.l.length} loans)? Export a fresh backup first. This replaces all Khata records on this account.`))return;
+  const {backupMeta,...backupData}=d;D={...backupData,b:d.b||[],l:d.l||[],p:d.p||[],a:d.a||[],capital:d.capital||[],n:Number(d.n)||0,s:{biz:'',phone:'',rd:3,cc:'91',...(d.s||{})}};
+  D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[]});D.p.forEach(p=>p.pay=p.pay||[]);D.n=Math.max(D.n,...D.l.map(l=>Number(l.no)||0));
+  D.commissionLedgerVersion=Number(d.commissionLedgerVersion)||0;migrateData();audit('BACKUP_RESTORED','system','restore','Backup imported and normalised');sv();sh.close();render();
+ }catch(e){alert('Backup file is invalid or incomplete. No current data was replaced.')}finally{i.value=''}};
+ if(i.files[0])r.readAsText(i.files[0]);
+}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();ntf();
 </script>
@@ -423,23 +642,34 @@ const DRIVE_CLIENT_ID='1067445144057-n791f1puir2c5t97cs83p5ftodlu181r.apps.googl
 const DRIVE_ACCOUNT_EMAIL='balluagrawal970@gmail.com';
 const DRIVE_SCOPE='openid email https://www.googleapis.com/auth/drive.appdata';
 let driveToken='',driveTokenExpiry=0,driveTokenClient=null,driveVerifiedEmail='';
-let last={},ready=false,unsub=null;
-const snapshotOf=()=>{const D=getD(),m={meta:JSON.stringify({s:D.s,n:D.n,capital:D.capital||[]})};D.b.forEach(x=>m['b_'+x.id]=JSON.stringify(x));D.l.forEach(x=>m['l_'+x.id]=JSON.stringify(x));(D.p||[]).forEach(x=>m['p_'+x.id]=JSON.stringify(x));(D.a||[]).forEach(x=>m['a_'+x.id]=JSON.stringify(x));return m};
-async function push(){if(!ready)return;const cur=snapshotOf(),b=writeBatch(db);let c=0;
- for(const k in cur)if(cur[k]!==last[k]){b.set(doc(db,APP.col,k),{j:cur[k],t:Date.now()});c++}
- for(const k in last)if(!(k in cur)){b.delete(doc(db,APP.col,k));c++}
- if(!c)return;last=cur;try{await b.commit()}catch(e){cloud.st='err';cloud.err=e.code||'write';render()}}
+let last={},ready=false,unsub=null,pushRunning=false,pushAgain=false,syncPending=false;
+const snapshotOf=()=>{const D=getD(),m={meta:JSON.stringify({s:D.s,n:D.n,capital:D.capital||[],commissionLedgerVersion:D.commissionLedgerVersion||0})};D.b.forEach(x=>m['b_'+x.id]=JSON.stringify(x));D.l.forEach(x=>m['l_'+x.id]=JSON.stringify(x));(D.p||[]).forEach(x=>m['p_'+x.id]=JSON.stringify(x));(D.a||[]).forEach(x=>m['a_'+x.id]=JSON.stringify(x));return m};
+async function push(){
+ if(!ready)return;
+ if(pushRunning){pushAgain=true;syncPending=true;return;}
+ pushRunning=true;
+ try{
+  do{
+   pushAgain=false;const cur=snapshotOf(),ops=[];
+   for(const k in cur)if(cur[k]!==last[k])ops.push(['set',k,{j:cur[k],t:Date.now()}]);
+   for(const k in last)if(!(k in cur))ops.push(['delete',k,null]);
+   if(!ops.length){syncPending=false;if(cloud.st!=='err')cloud.st='in';continue;}
+   syncPending=true;cloud.st='sync';
+   for(let i=0;i<ops.length;i+=450){const b=writeBatch(db);ops.slice(i,i+450).forEach(o=>o[0]==='set'?b.set(doc(db,APP.col,o[1]),o[2]):b.delete(doc(db,APP.col,o[1])));await b.commit();}
+   last=cur;syncPending=false;cloud.st='in';cloud.err='';
+  }while(pushAgain);
+ }catch(e){syncPending=true;cloud.st='err';cloud.err=e.code||'write';}
+ finally{pushRunning=false;render();if(pushAgain&&ready)push();}
+}
 function sub(){unsub=onSnapshot(collection(db,APP.col),snap=>{
  if(snap.metadata.hasPendingWrites&&ready)return;
  if(!snap.size&&snap.metadata.fromCache)return;
  const m={};snap.forEach(d=>m[d.id]=d.data().j);const L0=getD();
- if(!snap.size){ready=true;last={};cloud.st='in';push();render();return}
- const D={b:[],l:[],p:[],a:[],capital:[],n:L0.n||0,s:L0.s};
- for(const k in m){const v=JSON.parse(m[k]);if(k==='meta'){D.s=v.s;D.n=v.n;D.capital=v.capital||[]}else if(k[0]==='b')D.b.push(v);else if(k[0]==='p')D.p.push(v);else if(k[0]==='l')D.l.push(v);else if(k[0]==='a')D.a.push(v)}
- D.n=Math.max(D.n||0,...D.l.map(l=>l.no||0));
- setD(D);const migrated=migrateData();last=m;ready=true;localStorage.setItem(APP.K,JSON.stringify(D));cloud.st='in';if(migrated)push();render()},
- e=>{cloud.st='err';cloud.err=e.code||'listen';render()})}
-
+ if(!snap.size){ready=true;last={};cloud.st='in';push();render();return;}
+ const D={b:[],l:[],p:[],a:[],capital:[],n:L0.n||0,s:L0.s,commissionLedgerVersion:0};
+ for(const k in m){const v=JSON.parse(m[k]);if(k==='meta'){D.s={biz:'',phone:'',rd:3,cc:'91',...(v.s||{})};D.n=v.n;D.capital=v.capital||[];D.commissionLedgerVersion=v.commissionLedgerVersion||0;}else if(k[0]==='b')D.b.push(v);else if(k[0]==='p')D.p.push(v);else if(k[0]==='l')D.l.push(v);else if(k[0]==='a')D.a.push(v);}
+ D.n=Math.max(D.n||0,...D.l.map(l=>Number(l.no)||0));setD(D);const migrated=migrateData();last=m;ready=true;localStorage.setItem(APP.K,JSON.stringify(D));cloud.st='in';syncPending=false;if(migrated)push();render();
+ },e=>{cloud.st='err';cloud.err=e.code||'listen';syncPending=true;render()});}
 async function compressImage(file){
  const bitmap=await createImageBitmap(file);let w=bitmap.width,h=bitmap.height,max=1800;
  if(Math.max(w,h)>max){const scale=max/Math.max(w,h);w=Math.round(w*scale);h=Math.round(h*scale)}
@@ -495,12 +725,7 @@ window.khataDeleteDoc=async(type,id,docId)=>{
 onAuthStateChanged(auth,u=>{if(unsub){unsub();unsub=null}ready=false;
  if(u){cloud.st='sync';cloud.email=u.email;cloud.err='';sub()}else{cloud.st='out';cloud.email=''}render()});
 window.cloudIn=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{if(e.code!=='auth/popup-closed-by-user')alert('Sign-in failed: '+e.code)});
-window.cloudOut=()=>{if(confirm('Sign out? Data will be removed from this device and stays safe in the cloud.'))signOut(auth).then(()=>{localStorage.removeItem(APP.K);setD({b:[],l:[],p:[],a:[],capital:[],n:0,s:{biz:'',phone:'',rd:3}});render()})};
-window.cloudCopyLive=async()=>{if(!APP.beta)return;if(!confirm('Replace ALL beta data with a copy of your live data? Live data is only read, never changed.'))return;
- try{const[a,b]=await Promise.all([getDocs(collection(db,'items')),getDocs(collection(db,APP.col))]),ops=[];
-  b.forEach(d=>ops.push(['d',d.id]));a.forEach(d=>ops.push(['s',d.id,d.data()]));
-  for(let i=0;i<ops.length;i+=400){const w=writeBatch(db);ops.slice(i,i+400).forEach(o=>o[0]==='d'?w.delete(doc(db,APP.col,o[1])):w.set(doc(db,APP.col,o[1]),o[2]));await w.commit()}
-  alert('Done. Beta now has a copy of your live data.')}catch(e){alert('Copy failed: '+(e.code||e.message))}};
+window.cloudOut=()=>{if(!ready||syncPending||cloud.st!=='in')return alert('Khata is not fully synced yet. Keep this device online until the sync status shows Synced, then sign out.');if(confirm('Sign out? This clears the local copy from this device only. Confirm that the latest backup is saved and the cloud status shows Synced.'))signOut(auth).then(()=>{localStorage.removeItem(APP.K);setD({b:[],l:[],p:[],a:[],capital:[],n:0,s:{biz:'',phone:'',rd:3,cc:'91'}});render()})};
 window.cloudPush=push;
 </script>
 </body></html>

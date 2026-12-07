@@ -2,7 +2,7 @@
 
 ## Google Drive document storage
 - New borrower identity and loan supporting documents upload directly to the signed-in administrator's private Google Drive appDataFolder.
-- Uses Google Drive API OAuth with `drive.appdata`, `openid`, and `email` scopes. Drive account email is checked against the Firebase-authenticated admin account.
+- Uses Google Drive API OAuth with `drive.appdata`, `openid`, and `email` scopes. Drive account email is checked against the configured dedicated storage account; a separate authenticated Khata admin session is required for document actions.
 - New document metadata stores the Drive file ID using the `drive:<fileId>` path convention in the existing Firestore-synced borrower/loan records.
 - Viewing downloads the file on demand to a temporary browser object URL. Deletion removes the Drive file and retains the existing Khata audit event.
 - Existing V4 Firebase Storage references remain supported for viewing and deletion. New uploads no longer require Firebase Storage.
