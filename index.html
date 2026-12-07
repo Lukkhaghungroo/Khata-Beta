@@ -1,136 +1,102 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#a8d80c">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#272d68">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <title>Loan Ledger BETA</title>
 <style>
 
 :root{
- --bg:#071006;--c:#101a0c;--bd:#26351b;--tx:#f1f7d9;--mu:#a2b18b;
- --ac:#c9f31d;--a2:#e6ff70;--red:#ff777d;--grn:#c9f31d;--amb:#e5c65a;
- --sh:0 18px 48px #0008;--glow:0 12px 38px #b9e91d22;
- color-scheme:dark
+ --bg:#f3f1ed;--c:#fffefa;--bd:#e5e2dc;--tx:#1b1c25;--mu:#777b89;
+ --ac:#5964dc;--a2:#9888ed;--red:#ce6965;--grn:#2b8977;--amb:#b7833c;
+ --sh:0 10px 28px #20223a0e;--sh2:0 18px 48px #24253a18;--glass:#ffffffc9;
+ color-scheme:light
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);scroll-behavior:smooth}
 body{
  margin:0;min-height:100vh;color:var(--tx);
- background:radial-gradient(ellipse at 50% -15%,#293b0d 0%,#101b0b 34%,#071006 72%);
- font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ background:
+  radial-gradient(ellipse at 8% -8%,#e4e2f7 0,transparent 34%),
+  radial-gradient(ellipse at 98% 18%,#f5e5df 0,transparent 28%),
+  linear-gradient(145deg,#f5f3ef 0%,#eeede9 58%,#f5f2f0 100%);
+ font:15px/1.46 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
  padding:0 0 calc(112px + env(safe-area-inset-bottom));
 }
-button,input,select,textarea{font:inherit}
-button{transition:transform .18s ease,filter .18s ease,box-shadow .2s ease,border-color .2s ease}
-button:active,.row:active,.chip:active{transform:scale(.985)}
-.w{width:min(100% - 32px,1040px);margin:0 auto;padding:26px 0 36px}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.16;background-image:repeating-radial-gradient(circle at 0 0,#6d6c7b 0,.45px,transparent .8px,transparent 4px);mix-blend-mode:multiply}
+.w{position:relative;z-index:1;width:min(100% - 32px,1020px);margin:0 auto;padding:28px 0 38px}
 .top{display:flex;justify-content:space-between;align-items:center;margin:0 0 22px;gap:16px}
-h1{font-size:clamp(24px,4vw,30px);margin:0;letter-spacing:-.8px;font-weight:750}
-h2{margin:0 0 8px;font-size:22px;letter-spacing:-.45px}
-h3{font-size:12px;color:#b9c69d;text-transform:uppercase;letter-spacing:1.35px;margin:28px 2px 12px;font-weight:750}
-.ib{background:#172211;border:1px solid #344326;border-radius:15px;width:44px;height:44px;font-size:18px;color:var(--a2);box-shadow:0 8px 22px #0005}
-.hero{
- position:relative;overflow:hidden;color:#101807;border:1px solid #eaff7a55;
- background:linear-gradient(132deg,#a6d80e 0%,#d9fa42 48%,#efff8b 100%);
- border-radius:30px;padding:26px 26px 22px;box-shadow:0 18px 50px #a9d51e25,inset 0 1px #ffffff88;
- animation:khata-rise .55s cubic-bezier(.2,.8,.2,1) both
-}
-.hero:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-95px;top:-155px;background:#fff8;filter:blur(4px);pointer-events:none}
-.hero:after{content:"";position:absolute;inset:auto -5% -58% 40%;height:150px;border-radius:50%;background:#f5ffb5aa;filter:blur(32px);pointer-events:none}
-.hero small{position:relative;z-index:1;color:#344514;font-size:12px;font-weight:650}
-.hero b{position:relative;z-index:1;display:block;font-size:clamp(36px,7vw,48px);letter-spacing:-1.8px;margin:5px 0 16px;font-weight:800}
-.pb{height:8px;background:#3445142c;border-radius:20px;overflow:hidden;margin:0 0 10px;position:relative;z-index:1}
-.pb i{display:block;height:100%;background:#20300b;border-radius:20px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+h1{font-size:clamp(25px,4vw,31px);margin:0;letter-spacing:-1px;font-weight:780;color:#181a25}
+h2{margin:0 0 8px;font-size:22px;letter-spacing:-.55px;color:#1c1e2a}
+h3{font-size:11px;color:#686d7c;text-transform:uppercase;letter-spacing:1.25px;margin:27px 2px 12px;font-weight:800}
+.ib{background:#ffffffa8;border:1px solid #ffffffd9;border-radius:15px;width:44px;height:44px;font-size:18px;color:#454ebd;box-shadow:0 7px 18px #34334a12,inset 0 1px #fff;backdrop-filter:blur(16px)}
+.hero{position:relative;overflow:hidden;color:#fff;border:1px solid #aeb4ff80;background:linear-gradient(126deg,#171b35 0%,#333f96 49%,#7567ce 100%);border-radius:29px;padding:26px 26px 23px;box-shadow:0 20px 48px #3e44952b,inset 0 1px #ffffff55;isolation:isolate;animation:khata-rise .55s cubic-bezier(.2,.8,.2,1) both}
+.hero:before{content:"";position:absolute;z-index:-1;inset:-55% -15% auto 36%;height:230px;border-radius:50%;background:radial-gradient(ellipse,#ffffff65 0%,#c8c7ff25 38%,transparent 70%);filter:blur(8px);transform:rotate(-12deg)}
+.hero:after{content:"";position:absolute;z-index:-1;right:-12%;bottom:-75%;width:64%;height:175%;border-radius:50%;background:radial-gradient(ellipse,#d3aaff55 0%,#8f9cff18 45%,transparent 72%);filter:blur(20px)}
+.hero small{position:relative;z-index:1;color:#e0e3ff;font-size:12px;font-weight:650;letter-spacing:.15px}
+.hero b{position:relative;z-index:1;display:block;font-size:clamp(36px,7vw,48px);letter-spacing:-1.8px;margin:5px 0 16px;font-weight:790;text-shadow:0 3px 22px #090d2c55}
+.pb{height:7px;background:#ffffff36;border-radius:20px;overflow:hidden;margin:0 0 10px;position:relative;z-index:1;box-shadow:inset 0 1px 3px #11152c55}
+.pb i{display:block;height:100%;background:linear-gradient(90deg,#fff,#d8d7ff);border-radius:20px;box-shadow:0 0 12px #ffffff85;transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}
-.t{position:relative;overflow:hidden;background:linear-gradient(145deg,#152111,#0e180c);border:1px solid #2b3a20;border-radius:21px;padding:16px 16px 15px;box-shadow:0 10px 26px #0003,inset 0 1px #ffffff08;min-width:0;animation:khata-rise .45s both}
-.t:after{content:"";position:absolute;width:90px;height:90px;right:-54px;top:-55px;border-radius:50%;background:#d4fa3820;filter:blur(18px);pointer-events:none}
-.t small{color:#aebe96;font-size:12px;display:block;margin-bottom:5px}
-.t b{font-size:clamp(17px,3vw,21px);letter-spacing:-.4px;overflow-wrap:anywhere}
-.red{color:var(--red)!important}.amb{color:var(--amb)!important}.grn{color:var(--ac)!important}
-input,select,textarea{width:100%;padding:13px 14px;border:1px solid #34452a;border-radius:14px;background:#111c0e;color:var(--tx);outline:0;transition:border-color .2s,box-shadow .2s}
-input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px #c9f31d20}
-input::placeholder,textarea::placeholder{color:#758565}
-.chips{display:flex;gap:8px;margin:12px 0 16px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{padding:8px 15px;border:1px solid #34452a;border-radius:24px;background:#111c0e;color:#b5c49c;white-space:nowrap;font-size:13px;transition:all .2s}
-.chip.on{background:var(--ac);color:#142007;border-color:var(--ac);font-weight:750;box-shadow:0 5px 18px #c9f31d30}
-.row{position:relative;background:linear-gradient(145deg,#152111,#0e180c);border:1px solid #2b3a20;border-radius:19px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px #0003;transition:transform .18s,border-color .2s,background .2s}
-.row:hover{border-color:#718d27;transform:translateY(-1px)}
-.row>div:nth-child(2){flex:1;min-width:0}
-.n{font-weight:700;letter-spacing:-.15px}
-.s{color:var(--mu);font-size:13px}
-.r{text-align:right}
-.av{width:44px;height:44px;flex:0 0 44px;border-radius:16px;background:linear-gradient(145deg,#dafa43,#7eaa08);color:#182306;display:grid;place-items:center;font-weight:850;box-shadow:0 5px 18px #b6e91c20}
-.b{font-size:10px;font-weight:800;letter-spacing:.4px;padding:4px 9px;border-radius:20px;background:#ffffff12;border:1px solid #ffffff10}
-.b.Overdue{color:var(--red);background:#ff777d14}.b.Active{color:var(--amb);background:#e5c65a14}.b.Closed{color:var(--ac);background:#c9f31d14}
+.t{position:relative;overflow:hidden;background:linear-gradient(145deg,#fffefa 0%,#fdfcf9 100%);border:1px solid #ffffff; border-radius:20px;padding:16px 16px 15px;box-shadow:0 8px 22px #25263a0b,inset 0 1px #fff;min-width:0;animation:khata-rise .45s both}
+.t:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(145deg,#ffffffb5,transparent 53%);opacity:.75}
+.t:after{content:"";position:absolute;width:110px;height:100px;right:-64px;top:-66px;border-radius:50%;background:radial-gradient(circle,#8d91ef21,transparent 70%);pointer-events:none}
+.t small{position:relative;color:#777b8b;font-size:12px;display:block;margin-bottom:5px}.t b{position:relative;font-size:clamp(17px,3vw,21px);letter-spacing:-.45px;overflow-wrap:anywhere;color:#222432}
+.sum .t:nth-child(2){background:linear-gradient(145deg,#f5f5ff,#fff)}
+.sum .t:nth-child(3){background:linear-gradient(145deg,#fff8f5,#fffefa)}
+.sum .t:nth-child(4){background:linear-gradient(145deg,#f2f7fb,#fffefa)}
+.red{color:var(--red)!important}.amb{color:var(--amb)!important}.grn{color:var(--grn)!important}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid #dfdfe6;border-radius:14px;background:#fffefa;color:#202230;outline:0;transition:border-color .2s,box-shadow .2s,background .2s;box-shadow:inset 0 1px 2px #27283a08}
+input:focus,select:focus,textarea:focus{border-color:#7779df;box-shadow:0 0 0 3px #7779df20,0 4px 12px #27283a09;background:#fff}
+input::placeholder,textarea::placeholder{color:#9a9ba5}
+.chips{display:flex;gap:8px;margin:12px 0 16px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{padding:8px 15px;border:1px solid #e1dfe5;border-radius:24px;background:#ffffffb8;color:#686d7a;white-space:nowrap;font-size:13px;transition:all .2s;box-shadow:0 2px 7px #29293a06}
+.chip.on{background:linear-gradient(120deg,#252b59,#5b64d5);color:#fff;border-color:#555ecb;font-weight:750;box-shadow:0 6px 16px #424bb833}
+.row{position:relative;background:linear-gradient(145deg,#fffefa,#faf9f6);border:1px solid #fff;border-radius:18px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;box-shadow:0 7px 20px #20223a0b,inset 0 1px #fff;transition:transform .18s,border-color .2s,box-shadow .2s}
+.row:hover{border-color:#d6d5f0;transform:translateY(-1px);box-shadow:0 11px 25px #20223a10}
+.row:active{transform:scale(.992)}.row>div:nth-child(2){flex:1;min-width:0}.n{font-weight:720;letter-spacing:-.16px;color:#222330}.s{color:var(--mu);font-size:13px}.r{text-align:right}
+.av{width:44px;height:44px;flex:0 0 44px;border-radius:15px;background:linear-gradient(145deg,#e8e8ff,#b9baf4);color:#343c92;display:grid;place-items:center;font-weight:850;box-shadow:inset 0 1px #fff,0 5px 14px #575e9c16}
+.b{font-size:10px;font-weight:800;letter-spacing:.35px;padding:4px 9px;border-radius:20px;background:#eef0f5;color:#555969;border:1px solid #e7e8ed}
+.b.Overdue{color:#b64f4c;background:#fff0ed;border-color:#f5d7d2}.b.Active{color:#9a6a25;background:#fff7e7;border-color:#f0e2c5}.b.Closed{color:#277b6a;background:#eaf6f2;border-color:#d7ece5}.b.Bad{color:#b64f4c;background:#fff0ed}
 .em{color:var(--mu);text-align:center;padding:24px 18px}
-.fab{position:fixed;right:max(22px,calc((100vw - 1040px)/2));bottom:calc(94px + env(safe-area-inset-bottom));z-index:20;border:1px solid #edff9b99;border-radius:28px;padding:15px 22px;font-weight:800;color:#172307;background:linear-gradient(135deg,#dfff53,#a8d80c);box-shadow:0 12px 30px #a6d80e44,0 0 0 7px #c9f31d12;cursor:pointer}
-.fab:hover{filter:brightness(1.07);box-shadow:0 15px 38px #a6d80e55,0 0 0 8px #c9f31d15}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:19;width:min(calc(100% - 24px),620px);display:flex;justify-content:space-around;gap:4px;padding:9px 10px;background:#dfff68ed;backdrop-filter:blur(20px) saturate(1.4);border:1px solid #f2ffb5;border-radius:24px;box-shadow:0 12px 38px #0009,inset 0 1px #ffffffb3}
-nav a{flex:1;max-width:160px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.1px;color:#4c5d22;padding:7px 4px;border-radius:15px;transition:all .22s ease}
+.fab{position:fixed;right:max(22px,calc((100vw - 1020px)/2));bottom:calc(96px + env(safe-area-inset-bottom));z-index:20;border:1px solid #ffffff70;border-radius:28px;padding:15px 22px;font-weight:800;color:#fff;background:linear-gradient(130deg,#333b91,#7970df);box-shadow:0 11px 28px #464ca644,inset 0 1px #ffffff55;cursor:pointer;backdrop-filter:blur(16px);transition:transform .18s,box-shadow .2s,filter .2s}
+.fab:hover{filter:brightness(1.07);box-shadow:0 15px 34px #464ca655,inset 0 1px #ffffff70}.fab:active{transform:scale(.97)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:19;width:min(calc(100% - 24px),620px);display:flex;justify-content:space-around;gap:4px;padding:9px 10px;background:#fffdf2d9;backdrop-filter:blur(22px) saturate(1.45);border:1px solid #ffffffed;border-radius:23px;box-shadow:0 14px 40px #29293d1c,inset 0 1px #fff;}
+nav a{flex:1;max-width:160px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.1px;color:#777987;padding:7px 4px;border-radius:15px;transition:all .22s ease}
 nav a svg{display:block;margin:0 auto 3px;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav a.on{color:#172307;background:#ffffffa6;box-shadow:0 3px 12px #657d1b22}
-dialog{border:1px solid #40512b;padding:0;margin:auto auto 0;width:100%;max-width:650px;max-height:94vh;border-radius:28px 28px 0 0;background:#0d170b;color:var(--tx);box-shadow:0 -20px 70px #0009;animation:khata-sheet .28s cubic-bezier(.2,.8,.2,1)}
-dialog::backdrop{background:#020600b8;backdrop-filter:blur(7px)}
+nav a.on{color:#fff;background:linear-gradient(135deg,#262d67,#656bca);box-shadow:0 5px 14px #343b842f,inset 0 1px #ffffff48}
+dialog{border:1px solid #e5e2df;padding:0;margin:auto auto 0;width:100%;max-width:650px;max-height:94vh;border-radius:28px 28px 0 0;background:linear-gradient(145deg,#faf9f5,#f0efeb);color:var(--tx);box-shadow:0 -18px 60px #20213830;animation:khata-sheet .28s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:#1416297a;backdrop-filter:blur(8px)}
 #sc,#rcc{padding:22px 20px 32px}
-label{display:block;font-size:12px;color:#b2c398;margin:13px 0 5px;font-weight:650}
+label{display:block;font-size:12px;color:#656a79;margin:13px 0 5px;font-weight:700}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-.btn{padding:11px 16px;border-radius:14px;border:1px solid #39492c;background:#172313;color:var(--tx);cursor:pointer;font-weight:700;font-size:14px}
-.btn:hover{border-color:#809b32;transform:translateY(-1px)}
-.btn.p{background:linear-gradient(135deg,#dfff53,#a8d80c);color:#172307;border:0;box-shadow:0 7px 20px #a6d80e28}
-.btn.d{color:var(--red);border-color:#6d3434;background:#281413}
+.btn{padding:11px 16px;border-radius:14px;border:1px solid #dedee6;background:linear-gradient(145deg,#fff,#f7f6f3);color:#282a37;cursor:pointer;font-weight:700;font-size:14px;box-shadow:0 3px 8px #24253a08,inset 0 1px #fff;transition:transform .18s,border-color .2s,box-shadow .2s}
+.btn:hover{border-color:#b8b9e4;transform:translateY(-1px);box-shadow:0 7px 16px #24253a10}.btn:active{transform:scale(.985)}
+.btn.p{background:linear-gradient(130deg,#343c93,#7770df);color:#fff;border:1px solid #7779dc;box-shadow:0 7px 18px #454ba63b,inset 0 1px #ffffff55}
+.btn.d{color:#b94f50;border-color:#f0d6d3;background:linear-gradient(145deg,#fff7f5,#fff)}
 .bar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.kv{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #293820}
-.kv span:first-child{color:var(--mu);white-space:nowrap}.kv span:last-child{text-align:right;overflow-wrap:anywhere}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 5px;border-bottom:1px solid #293820;text-align:left}th{color:var(--mu);font-size:11px;letter-spacing:.6px;text-transform:uppercase}td:nth-child(n+2),th:nth-child(n+2){text-align:right}
-.big{font-size:34px;font-weight:800;letter-spacing:-1.3px;margin:8px 0 0}
-.pv{font-size:13px;color:var(--mu);margin-top:10px}
-#ri{width:100%;border-radius:14px;border:1px solid #34452a;background:#101a0c}
-.cal{background:#111c0e;border:1px solid #304126;border-radius:22px;padding:15px;box-shadow:var(--sh)}
-.cal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.cal .hd b{font-size:16px}
-.cal .hd button{background:none;border:0;font-size:24px;color:var(--ac);padding:2px 14px}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cg i{font-style:normal;font-size:11px;color:var(--mu);padding:5px 0}
-.cg a{position:relative;padding:10px 0;border-radius:12px;font-size:14px;cursor:pointer}.cg a.t0{background:var(--ac);color:#172307;font-weight:800}
-.cg a u{position:absolute;left:50%;bottom:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--amb)}
-.cg a u.red{background:var(--red)}.cg a u.grn{background:var(--grn)}
-.wa{display:inline-block;background:#c9f31d;color:#172307;font-weight:800;font-size:14px;padding:11px 16px;border-radius:13px;text-decoration:none;white-space:nowrap}
-.row .wa{font-size:12px;padding:7px 11px}
-#pr{display:none}
-@media print{body>*:not(#pr){display:none!important}#pr{display:block}#pr img{width:100%}dialog{display:none!important}}
-input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #111c0e inset;-webkit-text-fill-color:var(--tx)}
-.b.Bad{color:var(--red)}
-details.fold{margin-top:16px;border-top:1px solid #293820;padding-top:8px}
-details.fold>summary{cursor:pointer;color:var(--ac);font-weight:700;padding:10px 0;list-style:none}
-#toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);background:#e5ff72;color:#172307;padding:11px 18px;border-radius:22px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99;box-shadow:0 8px 26px #0007}
-#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-/* Motion: restrained, short, and interaction-led */
+.kv{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #e4e2de}.kv span:first-child{color:var(--mu);white-space:nowrap}.kv span:last-child{text-align:right;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fffefa;border-radius:12px;overflow:hidden}td,th{padding:10px 6px;border-bottom:1px solid #ebe9e4;text-align:left}th{color:var(--mu);font-size:10px;letter-spacing:.6px;text-transform:uppercase;background:#f5f4f0}td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+.big{font-size:34px;font-weight:800;letter-spacing:-1.3px;margin:8px 0 0;color:#24294f}.pv{font-size:13px;color:var(--mu);margin-top:10px;padding:11px 13px;border:1px solid #e2e1eb;border-radius:14px;background:linear-gradient(120deg,#f2f2fc,#fff)}
+#ri{width:100%;border-radius:14px;border:1px solid #e3e2e5;background:#fff}
+.cal{background:linear-gradient(145deg,#fffefa,#f7f6f2);border:1px solid #fff;border-radius:22px;padding:15px;box-shadow:var(--sh)}
+.cal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.cal .hd b{font-size:16px}.cal .hd button{background:none;border:0;font-size:24px;color:var(--ac);padding:2px 14px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cg i{font-style:normal;font-size:11px;color:var(--mu);padding:5px 0}.cg a{position:relative;padding:10px 0;border-radius:12px;font-size:14px;cursor:pointer}.cg a.t0{background:linear-gradient(135deg,#343c93,#7770df);color:#fff;font-weight:800}.cg a u{position:absolute;left:50%;bottom:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--amb)}.cg a u.red{background:var(--red)}.cg a u.grn{background:var(--grn)}
+.wa{display:inline-block;background:#e5f5eb;color:#176c45;border:1px solid #cdebd8;font-weight:800;font-size:14px;padding:11px 16px;border-radius:13px;text-decoration:none;white-space:nowrap}.row .wa{font-size:12px;padding:7px 11px}
+#pr{display:none}@media print{body>*:not(#pr){display:none!important}#pr{display:block}#pr img{width:100%}dialog{display:none!important}}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px #fffefa inset;-webkit-text-fill-color:var(--tx)}
+details.fold{margin-top:16px;border-top:1px solid #e4e2dd;padding-top:8px}details.fold>summary{cursor:pointer;color:var(--ac);font-weight:700;padding:10px 0;list-style:none}
+#toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);background:#222951;color:#fff;padding:11px 18px;border:1px solid #a4a9e8;border-radius:22px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99;box-shadow:0 9px 28px #22295135}#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.period-card{margin:10px 0;padding:14px 15px;border:1px solid #e3e2ed;border-radius:17px;background:linear-gradient(140deg,#fff,#f5f4fb);box-shadow:0 5px 16px #33365a0a}
+.period-card.current{border-color:#c7c9ee;background:linear-gradient(135deg,#f1f1ff,#fff)}
+.period-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:7px}.period-title{font-weight:780;color:#252944}.period-meta{font-size:12px;color:#777b89}
+.schedule-row{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid #ebe9f0}.schedule-row:last-child{border-bottom:0}.schedule-row .due-date{font-size:12px;color:#777b89}.schedule-row .due-amount{font-weight:750;color:#272a40;text-align:right}.schedule-row .due-state{font-size:10px;color:#777b89;text-align:right}
 @keyframes khata-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes khata-sheet{from{opacity:.7;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
-.sum .t:nth-child(2){animation-delay:.035s}.sum .t:nth-child(3){animation-delay:.07s}.sum .t:nth-child(4){animation-delay:.105s}.sum .t:nth-child(5){animation-delay:.14s}.sum .t:nth-child(6){animation-delay:.175s}
-@media(min-width:760px){
- body{padding-bottom:115px}
- .w{padding-top:34px}
- .sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
- .hero{padding:32px 34px 27px;border-radius:34px}
- .row{padding:16px 18px}
- dialog{margin:auto;border-radius:28px;max-height:88vh}
- #sc,#rcc{padding:26px}
-}
-@media(max-width:420px){
- .w{width:calc(100% - 24px);padding-top:18px}
- .hero{padding:21px 19px;border-radius:25px}
- .sum{gap:8px}
- .t{padding:13px 12px;border-radius:17px}
- .t b{font-size:17px}
- nav{padding:7px 7px}
- nav a{font-size:9px;padding:6px 2px}
- nav a svg{width:20px;height:20px}
- .fab{right:14px;bottom:calc(88px + env(safe-area-inset-bottom));padding:13px 18px}
- .g2{gap:8px}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
+.sum .t:nth-child(2){animation-delay:.04s}.sum .t:nth-child(3){animation-delay:.08s}.sum .t:nth-child(4){animation-delay:.12s}.sum .t:nth-child(5){animation-delay:.16s}.sum .t:nth-child(6){animation-delay:.2s}
+@media(min-width:760px){body{padding-bottom:120px}.w{padding-top:36px}.sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.hero{padding:32px 34px 28px;border-radius:33px}.row{padding:16px 18px}dialog{margin:auto;border-radius:28px;max-height:88vh}#sc,#rcc{padding:26px}}
+@media(max-width:420px){.w{width:calc(100% - 24px);padding-top:18px}.hero{padding:22px 19px;border-radius:25px}.sum{gap:8px}.t{padding:13px 12px;border-radius:17px}.t b{font-size:17px}nav{padding:7px 7px}nav a{font-size:9px;padding:6px 2px}nav a svg{width:20px;height:20px}.fab{right:14px;bottom:calc(88px + env(safe-area-inset-bottom));padding:13px 18px}.g2{gap:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 </style></head><body>
 <div class="w"><div class="top"><h1 id="ttl">Overview</h1><button class="ib" onclick="setts()">⚙</button></div><div id="v"></div></div>
@@ -151,7 +117,7 @@ details.fold>summary{cursor:pointer;color:var(--ac);font-weight:700;padding:10px
 const BETA=true; /* true = test build with separate data. false = live build */
 const K=BETA?'lend.beta.v2':'lend.v2',NK=BETA?'lend.beta.n':'lend.n',$=s=>document.querySelector(s),sh=$('#sheet');
 window.APP={K,col:BETA?'items_beta':'items',beta:BETA};
-if(BETA){const b=document.createElement('div');b.textContent='BETA · test version · separate data';b.style.cssText='background:linear-gradient(90deg,#a8d80c,#e5ff72);color:#172307;font:800 11px system-ui,sans-serif;text-align:center;letter-spacing:.5px;padding:5px';document.body.prepend(b);document.title='Khata Beta'}
+if(BETA){const b=document.createElement('div');b.textContent='BETA · test version · separate data';b.style.cssText='background:linear-gradient(90deg,#20264f,#545fc1);color:#fff;font:800 11px system-ui,sans-serif;text-align:center;letter-spacing:.65px;padding:6px;box-shadow:0 2px 14px #252a5a24';document.body.prepend(b);document.title='Khata Beta'}
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 D=D&&D.b?D:{b:[],l:[],p:[],a:[],capital:[],n:0,s:{biz:'',phone:'',rd:3}};D.p=D.p||[];D.a=D.a||[];D.capital=D.capital||[];D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[]});
 window.cloud={st:'init',email:'',err:''};window.getD=()=>D;window.setD=d=>{D=d};
@@ -174,7 +140,7 @@ function addD(ds,n){const t=new Date(ds+'T00:00:00Z');t.setUTCDate(t.getUTCDate(
 const dueOf=l=>addD(addM(l.date,l.months||0),l.days||0);
 const tl=l=>{const m=l.months||0,d=l.days||0,p=[];if(m)p.push(m+' month'+(m==1?'':'s'));if(d)p.push(d+' day'+(d==1?'':'s'));return p.join(' ')||'0 days'};
 const Pt=id=>D.p.find(x=>x.id===id)||{name:'?',pct:0,pay:[]};
-function calc(l){
+function calcLegacy(l){
  const amt=money(l.amt),rate=Number(l.rate)||0,months=Number(l.months)||0,days=Number(l.days)||0,charges=money(l.chg),
  t=(l.per==='y'?months/12+days/365:months+days/30),
  int=money(amt*rate/100*t),tot=money(amt+int+charges),pays=livePays(l),paid=money(pays.reduce((s,p)=>s+(Number(p.a)||0),0)),
@@ -236,12 +202,110 @@ function migrateData(){
  let changed=false;D.p=D.p||[];D.a=D.a||[];D.capital=D.capital||[];D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[]});
  D.p.forEach(p=>p.pay=p.pay||[]);
  if(migrateCommissionLedger())changed=true;
- D.l.forEach(l=>{if(l.bad&&typeof l.bad==='object'&&l.bad.principal==null){const c=calc(l);l.bad.principal=c.principalOutstanding;l.bad.interest=c.interestOutstanding;l.bad.charges=Math.max(0,(l.chg||0)-c.chargesCollected);l.bad.migrated=true;audit('BAD_DEBT_MIGRATED','loan',l.id,`${inr(l.bad.principal)} principal carried forward from previous calculation`);changed=true}});
+ D.l.forEach(l=>{if(l.bad&&typeof l.bad==='object'&&l.bad.principal==null){const c=calc(l);l.bad.principal=c.principalOutstanding;l.bad.interest=c.interestOutstanding;l.bad.charges=money(c.chargesOutstanding??Math.max(0,(l.chg||0)-c.chargesCollected));l.bad.migrated=true;audit('BAD_DEBT_MIGRATED','loan',l.id,`${inr(l.bad.principal)} principal carried forward from previous calculation`);changed=true}});
  return changed;
 }
 const tag=c=>`<span class="b ${c.st}">${c.st}${c.od?' '+c.od+'d':''}</span>`;
 const T=(a,b,c='')=>`<div class="t"><small>${a}</small><b class="${c}">${b}</b></div>`;
 const f=(id,lab,v,a='')=>`<div><label>${lab}</label><input id="${id}" value="${esc(v)}" autocomplete="off" ${a}></div>`;
+function periodFactor(start,end){
+ if(!start||!end||end<=start)return 0;
+ let months=(Number(end.slice(0,4))-Number(start.slice(0,4)))*12+(Number(end.slice(5,7))-Number(start.slice(5,7)));
+ months=Math.max(0,months);while(months>0&&addM(start,months)>end)months--;
+ const anchor=addM(start,months),days=Math.max(0,Math.round((Date.parse(end+'T00:00:00Z')-Date.parse(anchor+'T00:00:00Z'))/86400000));
+ return months+days/30;
+}
+function periodDueDate(p){return p.dueDate||addD(addM(p.startDate,p.months||0),p.days||0)}
+function periodInterest(p){return money(p.actualInterestAmount!=null?p.actualInterestAmount:(p.interestAmount||0))}
+function makePeriod(startDate,months,days,rate,interestMode,principalBasis,seq=1,capitalizedInterest=0){
+ const dueDate=addD(addM(startDate,months),days),factor=months+days/30,interestAmount=money(principalBasis*rate/100*factor);
+ return{id:uid('PER'),seq,startDate,months,days,rate,interestMode:interestMode==='monthly'?'monthly':'maturity',principalBasis:money(principalBasis),capitalizedInterest:money(capitalizedInterest),dueDate,interestAmount,contractInterestAmount:interestAmount,status:'active',createdAt:new Date().toISOString()};
+}
+function buildInterestSlots(l){
+ const out=[];let idx=0;
+ (l.periods||[]).forEach(p=>{
+  const end=(p.closedDate&&p.closedDate<periodDueDate(p))?p.closedDate:periodDueDate(p),amount=periodInterest(p),base=Number(p.principalBasis)||0,rate=Number(p.rate)||0,mi=money(base*rate/100);
+  if(amount<=0)return;
+  const slots=[];
+  if(p.interestMode==='monthly'){
+   if(p.closedDate&&p.closedDate<periodDueDate(p)){
+    let full=0;while(full<(Number(p.months)||0)&&addM(p.startDate,full+1)<=end)full++;
+    let used=0;for(let k=1;k<=full;k++){const amt=Math.min(mi,Math.max(0,amount-used));if(amt>0.001){slots.push({id:p.id+':I'+k,periodId:p.id,seq:p.seq,dueDate:addM(p.startDate,k),interest:money(amt)});used+=amt;}}
+    const rem=money(amount-used);if(rem>0.001)slots.push({id:p.id+':ICLOSE',periodId:p.id,seq:p.seq,dueDate:end,interest:rem});
+   }else{
+    const m=Number(p.months)||0,days=Number(p.days)||0;let used=0;
+    if(m>0){for(let k=1;k<=m;k++){let amt=mi;if(k===m)amt=money(amt+base*rate/100*days/30);amt=Math.min(amt,Math.max(0,amount-used));const due=k===m?periodDueDate(p):addM(p.startDate,k);if(amt>0.001)slots.push({id:p.id+':I'+k,periodId:p.id,seq:p.seq,dueDate:due,interest:money(amt)});used+=amt;}}
+    const rem=money(amount-used);if(rem>0.001)slots.push({id:p.id+':IR',periodId:p.id,seq:p.seq,dueDate:periodDueDate(p),interest:rem});
+   }
+  }else slots.push({id:p.id+':IM',periodId:p.id,seq:p.seq,dueDate:end,interest:amount});
+  slots.forEach(s=>out.push({...s,cashPaid:0,capitalized:0,waived:0,principalDue:0}));
+ });
+ out.sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.seq-b.seq);
+ return out;
+}
+function spreadInterest(slots,amount,key){let left=money(amount);for(const s of slots){if(left<=0.001)break;const room=Math.max(0,money(s.interest-s.cashPaid-s.capitalized-s.waived)),take=money(Math.min(room,left));s[key]=money(s[key]+take);left=money(left-take);}return left;}
+function loanScheduleData(l,principalOutstanding,interestPaid,capitalizedInterest,waivedInterest){
+ const slots=buildInterestSlots(l);spreadInterest(slots,interestPaid,'cashPaid');spreadInterest(slots,capitalizedInterest,'capitalized');spreadInterest(slots,waivedInterest,'waived');
+ const active=(l.periods||[]).filter(p=>p.status==='active').slice(-1)[0]||((l.periods||[]).slice(-1)[0]);
+ if(active){const pSlots=slots.filter(s=>s.periodId===active.id),last=pSlots[pSlots.length-1];if(last)last.principalDue=money(principalOutstanding);else if(principalOutstanding>0.001)slots.push({id:active.id+':PR',periodId:active.id,seq:active.seq,dueDate:periodDueDate(active),interest:0,cashPaid:0,capitalized:0,waived:0,principalDue:money(principalOutstanding)});}
+ slots.sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.seq-b.seq);
+ return slots.map(s=>{const left=money(Math.max(0,s.interest-s.cashPaid-s.capitalized-s.waived));const outstanding=money(left+s.principalDue);return{...s,interestOutstanding:left,outstanding,state:outstanding<=0.001?(s.capitalized>0?'Capitalised':s.waived>0?'Waived':'Paid'):(s.dueDate<today()?'Overdue':'Upcoming')};});
+}
+function accruedInterestTo(l,date=today()){
+ let n=0;(l.periods||[]).forEach(p=>{if(date<p.startDate)return;const due=periodDueDate(p),end=(p.closedDate&&p.closedDate<due)?p.closedDate:due,upto=date<end?date:end;if(upto<p.startDate)return;
+  const factor=Math.min(periodFactor(p.startDate,upto),Number(p.months||0)+Number(p.days||0)/30),max=Number(p.months||0)+Number(p.days||0)/30;
+  if(p.actualInterestAmount!=null&&p.closedDate){const actualFactor=periodFactor(p.startDate,end);n+=actualFactor>0?periodInterest(p)*Math.min(1,factor/actualFactor):0;}
+  else n+=money((Number(p.principalBasis)||0)*(Number(p.rate)||0)/100*factor);
+ });return money(n);
+}
+function periodForPayment(l,p){
+ const ps=l.periods||[];if(!ps.length)return null;
+ if(p.periodId&&ps.some(x=>x.id===p.periodId))return p.periodId;
+ const d=String(p.d||'');
+ const ending=ps.filter(x=>x.closedDate&&d===x.closedDate);if(ending.length)return ending[ending.length-1].id;
+ const inRange=ps.filter(x=>d>=x.startDate&&d<=(x.closedDate||periodDueDate(x)));
+ if(inRange.length)return inRange[inRange.length-1].id;
+ const prior=ps.filter(x=>d>=x.startDate);return(prior[prior.length-1]||ps[0]).id;
+}
+function cashInterestByPeriod(l){
+ const pays=livePays(l).slice().sort((a,b)=>String(a.d||'').localeCompare(String(b.d||''))||String(a.id||'').localeCompare(String(b.id||''))),by={},prefix=[];let previous=0;
+ for(const payment of pays){prefix.push(payment);const current=calcPeriods({...l,pays:prefix}).ci,attributed=money(Math.max(0,current-previous));previous=current;const periodId=periodForPayment(l,payment);if(periodId&&attributed>0)by[periodId]=money((by[periodId]||0)+attributed);}
+ return by;
+}
+function interestPaidForPeriod(l,periodId){return money(cashInterestByPeriod(l)[periodId]||0);}
+function interestPaidAsOf(l,date,excludePaymentId){const snapshot={...l,pays:(l.pays||[]).filter(p=>!p.reversed&&p.id!==excludePaymentId&&p.d<=date)};return calcPeriods(snapshot).ci;}
+function interestAvailableOn(l,date,excludePaymentId){
+ const accrued=accruedInterestTo(l,date),paid=interestPaidAsOf(l,date,excludePaymentId),capitalized=(l.periods||[]).filter(p=>p.startDate<=date).reduce((s,p)=>s+Math.max(0,Number(p.capitalizedInterest)||0),0),waived=(l.waivers||[]).filter(w=>w.date<=date).reduce((s,w)=>s+Math.max(0,Number(w.interest)||0),0);
+ return money(Math.max(0,accrued-paid-capitalized-waived));
+}
+function scheduledInterestAvailableOn(l,date){
+ const slots=buildInterestSlots(l),due=slots.filter(s=>s.dueDate<=date).reduce((s,x)=>s+x.interest,0),paid=interestPaidAsOf(l,date),capitalized=(l.periods||[]).filter(p=>p.startDate<=date).reduce((s,p)=>s+Math.max(0,Number(p.capitalizedInterest)||0),0),waived=(l.waivers||[]).filter(w=>w.date<=date).reduce((s,w)=>s+Math.max(0,Number(w.interest)||0),0);
+ return money(Math.max(0,due-paid-capitalized-waived));
+}
+function calcPeriods(l){
+ const ps=l.periods||[],totalInterest=money(ps.reduce((s,p)=>s+periodInterest(p),0)),capitalized=money(ps.reduce((s,p)=>s+(Number(p.capitalizedInterest)||0),0)),pays=livePays(l),paid=money(pays.reduce((s,p)=>s+(Number(p.a)||0),0)),charges=money(l.chg||0),waivers=l.waivers||[];
+ const waivedI=money(waivers.reduce((s,w)=>s+(Number(w.interest)||0),0)),waivedP=money(waivers.reduce((s,w)=>s+(Number(w.principal)||0),0)),waivedCh=money(waivers.reduce((s,w)=>s+(Number(w.charges)||0),0));
+ const explicitI=money(pays.reduce((s,p)=>s+(p.i==null?0:Math.max(0,Number(p.i)||0)),0)),explicitP=money(pays.reduce((s,p)=>s+(p.p==null?0:Math.max(0,Number(p.p)||0)),0)),explicitCh=money(pays.reduce((s,p)=>s+(p.ch==null?0:Math.max(0,Number(p.ch)||0)),0));
+ const principalBase=money(Number(l.amt||0)+capitalized),remI=Math.max(0,totalInterest-capitalized-waivedI-explicitI),remP=Math.max(0,principalBase-waivedP-explicitP),remCh=Math.max(0,charges-waivedCh-explicitCh);
+ const legacyPaid=money(pays.reduce((s,p)=>{const a=money(p.a),allocated=money((p.i==null?0:Math.max(0,Number(p.i)||0))+(p.p==null?0:Math.max(0,Number(p.p)||0))+(p.ch==null?0:Math.max(0,Number(p.ch)||0)));return s+Math.max(0,a-allocated)},0)),denom=remI+remP+remCh,share=denom>0?Math.min(1,legacyPaid/denom):0;
+ const ci=money(Math.min(totalInterest-capitalized-waivedI,explicitI+remI*share)),principalCollected=money(Math.min(principalBase-waivedP,explicitP+remP*share)),chargesCollected=money(Math.min(charges-waivedCh,explicitCh+remCh*share));
+ const principalOutstanding=money(Math.max(0,principalBase-waivedP-principalCollected)),interestOutstanding=money(Math.max(0,totalInterest-capitalized-waivedI-ci)),chargesOutstanding=money(Math.max(0,charges-waivedCh-chargesCollected));
+ const waivedTotal=money(waivedI+waivedP+waivedCh),tot=money(Number(l.amt||0)+totalInterest+charges-waivedTotal),bal=money(principalOutstanding+interestOutstanding+chargesOutstanding);
+ const schedule=loanScheduleData(l,principalOutstanding,ci,capitalized,waivedI),outstandingSlots=schedule.filter(s=>s.outstanding>0.001),next=outstandingSlots[0],last=(ps.filter(p=>p.status==='active').slice(-1)[0]||ps.slice(-1)[0]),due=next?.dueDate||(last?periodDueDate(last):dueOf(l)),dtd=Math.round((new Date(due+'T00:00:00')-new Date(today()+'T00:00:00'))/86400000),overdue=outstandingSlots.some(s=>s.dueDate<today()),overdueAmount=money(schedule.filter(s=>s.dueDate<today()).reduce((sum,s)=>sum+s.outstanding,0)),nextDueAmount=money(next?.outstanding||0);
+ const accrued=accruedInterestTo(l,today()),interestAccruedOutstanding=money(Math.max(0,accrued-ci-capitalized-waivedI)),interestDueOutstanding=money(schedule.filter(s=>s.dueDate<=today()).reduce((sum,s)=>sum+s.interestOutstanding,0));
+ const st=l.bad?'Bad':bal<=0.001?'Closed':overdue?'Overdue':dtd<0?'Overdue':'Active';
+ const commissionBase=Math.max(0,totalInterest-waivedI),commissionValueCalc=l.pid?(l.commissionType==='percent'?money(commissionBase*Math.max(0,Number(l.commissionValue)||0)/100):(l.commissionValue!=null?money(Math.max(0,Number(l.commissionValue)||0)):(l.commissionAmount!=null?money(Math.max(0,Number(l.commissionAmount)||0)):money(ci*(Number(l.cpct)||0)/100)))):0,eligible=!!(l.pid&&!l.bad&&bal<=0.001),com=eligible?commissionValueCalc:0,potentialCom=l.pid&&!l.bad&&!eligible?commissionValueCalc:0;
+ const recovery=l.bad?money(pays.filter(p=>l.bad.at&&p.at?p.at>l.bad.at:p.d>l.bad.d).reduce((s,p)=>s+(p.p==null?(tot>0?Number(l.amt||0)*Math.min((Number(p.a)||0)/tot,1):0):Math.max(0,Number(p.p)||0)),0)):0,bd=l.bad?money(Math.max(0,(Number(l.bad.principal)||0)-recovery)):0;
+ return{int:totalInterest,tot,paid,bal,due,dtd,st,od:st==='Overdue'?-dtd:0,ci,com,potentialCom,eligible,bd,principalCollected,principalOutstanding,chargesCollected,interestOutstanding,chargesOutstanding,interestAccruedOutstanding,interestDueOutstanding,capitalizedInterest:capitalized,waivedTotal,schedule,overdueAmount,nextDueAmount};
+}
+function calc(l){return Array.isArray(l.periods)&&l.periods.length?calcPeriods(l):calcLegacy(l)}
+function ensureLoanPeriods(l){if(l.periods?.length)return l.periods;const c=calcLegacy(l),rate=l.per==='y'?Number(l.rate||0)/12:Number(l.rate||0),p=makePeriod(l.date,Number(l.months)||0,Number(l.days)||0,rate,'maturity',Number(l.amt)||0,1,0);p.interestAmount=c.int;p.contractInterestAmount=c.int;p.legacySnapshot=true;l.periods=[p];(l.pays||[]).forEach(x=>{x.periodId=p.id});audit('LOAN_PERIODS_INITIALISED','loan',l.id,'Legacy loan terms were preserved as the first maturity-payment period.');return l.periods;}
+function periodSummary(p){return`${Number(p.rate)||0}% monthly · ${tl({months:p.months,days:p.days})} · ${p.interestMode==='monthly'?'Monthly interest':'Interest on maturity'}`}
+function loanPeriodSection(l,c){if(!l.periods?.length)return'';const periods=l.periods.map((p,i)=>`<div class="period-card ${p.status==='active'?'current':''}"><div class="period-head"><span class="period-title">${p.seq===1?'Original period':'Extension '+(p.seq-1)}</span><span class="b ${p.status==='active'?'Active':'Closed'}">${p.status==='active'?'Current':'Extended'}</span></div><div class="period-meta">${fd(p.startDate)} – ${fd((p.closedDate&&p.closedDate<periodDueDate(p))?p.closedDate:periodDueDate(p))}</div><div style="margin-top:7px;font-weight:700">${inr(p.principalBasis)} interest basis · ${esc(periodSummary(p))}</div><div class="s" style="margin-top:4px">Period interest ${inr(periodInterest(p))}${p.capitalizedInterest?` · ${inr(p.capitalizedInterest)} capitalised from prior arrears`:''}${p.closedDate&&p.closedDate<periodDueDate(p)?' · Closed early':''}</div></div>`).join('');
+ const schedule=(c.schedule||[]).map(s=>`<div class="schedule-row"><div><div class="due-date">${fd(s.dueDate)} · Period ${s.seq}</div><div class="s">${s.principalDue?`Principal ${inr(s.principalDue)}${s.interest?' + ':''}`:''}${s.interest?`Interest ${inr(s.interest)}`:''}${s.capitalized?` · Rolled ${inr(s.capitalized)}`:''}${s.waived?` · Waived ${inr(s.waived)}`:''}</div></div><div><div class="due-amount">${inr(s.outstanding)}</div><div class="due-state">${esc(s.state)}</div></div></div>`).join('');
+ return`<h3>Loan periods</h3>${periods}<h3>Payment schedule</h3><div class="period-card">${schedule||'<div class="s">No pending scheduled payments.</div>'}</div>`;
+}
+
 const sel=(id,lab,o,v,a='')=>`<div><label>${lab}</label><select id="${id}" ${a}>${o.map(x=>`<option value="${x[0]}" ${x[0]===v?'selected':''}>${x[1]}</option>`).join('')}</select></div>`;
 const MODES=['Cash','UPI','Bank transfer','Cheque'].map(x=>[x,x]);
 function S(h,back){$('#sc').innerHTML=h;C=back||(()=>sh.close());if(!sh.open)sh.showModal();sh.scrollTop=0}
@@ -254,8 +318,8 @@ function lcard(l,c,nm){return`<div class="row" onclick="lDet('${l.id}')"><div cl
 function home(){const c=D.l.map(l=>({l,c:calc(l)})),S=f=>c.reduce((s,x)=>s+f(x.c,x.l),0),tot=S(a=>a.st==='Bad'?a.paid:a.tot),pd=S(a=>a.paid),
  out=S((a,l)=>a.st==='Bad'?0:Math.max(a.bal,0)),p=tot?Math.min(100,pd/tot*100):0,al=alerts(),openRows=c.filter(x=>x.c.st!=='Closed'&&x.c.st!=='Bad'),act=openRows.length,activeBorrowers=new Set(openRows.map(x=>x.l.bid)).size;
  return`<div class="hero"><small>Total outstanding</small><b>${inr(out)}</b><div class="pb"><i style="width:${p}%"></i></div><small>${p.toFixed(0)}% of ${inr(tot)} collected</small></div>
- <div class="sum">${T('Disbursed',inr(S((a,l)=>l.amt)))}${T('Collected',inr(pd))}${T('Overdue',inr(S((a,l)=>a.st==='Overdue'?a.bal:0)),'red')}
- ${T('Due in 7 days',inr(S((a,l)=>a.st==='Active'&&a.dtd<=7?a.bal:0)),'amb')}${T('Open loans',act+' · '+activeBorrowers+' borrowers')}${T('Total interest receivable',inr(S(a=>a.st==='Bad'?0:a.interestOutstanding)))}</div><h3>Financial summary</h3><div class="sum">${T('Total capital invested',inr(capitalBalance()))}${T('Total interest collected',inr(S(a=>a.ci)))}${T('Commission cash paid',inr(D.p.reduce((s,p)=>s+pStat(p.id).cashPaid,0)))}${T('Commission set-offs',inr(D.p.reduce((s,p)=>s+pStat(p.id).setoffs,0)))}${T('Outstanding Commission',inr(D.p.reduce((s,p)=>s+pStat(p.id).payable,0)))}${T('Total bad debts',inr(S(a=>a.bd)),'red')}${(pf=>T("Net profit after earned commission & bad debt",inr(pf),pf<0?'red':'grn'))(S(a=>a.ci-a.com-a.bd))}</div><div class="s" style="margin-top:7px">Net profit here means interest collected minus commission earned on settled loans and net principal written off. It is not the cash balance. New repayments use explicit allocations; older payments are estimated until reconciled.</div>
+ <div class="sum">${T('Disbursed',inr(S((a,l)=>l.amt)))}${T('Collected',inr(pd))}${T('Overdue',inr(S((a,l)=>a.st==='Overdue'?(a.overdueAmount??a.bal):0)),'red')}
+ ${T('Due in 7 days',inr(S((a,l)=>a.st==='Active'&&a.dtd<=7?(a.nextDueAmount??a.bal):0)),'amb')}${T('Open loans',act+' · '+activeBorrowers+' borrowers')}${T('Total interest receivable',inr(S(a=>a.st==='Bad'?0:a.interestOutstanding)))}</div><h3>Financial summary</h3><div class="sum">${T('Total capital invested',inr(capitalBalance()))}${T('Total interest collected',inr(S(a=>a.ci)))}${T('Commission cash paid',inr(D.p.reduce((s,p)=>s+pStat(p.id).cashPaid,0)))}${T('Commission set-offs',inr(D.p.reduce((s,p)=>s+pStat(p.id).setoffs,0)))}${T('Outstanding Commission',inr(D.p.reduce((s,p)=>s+pStat(p.id).payable,0)))}${T('Total bad debts',inr(S(a=>a.bd)),'red')}${(pf=>T("Net profit after earned commission & bad debt",inr(pf),pf<0?'red':'grn'))(S(a=>a.ci-a.com-a.bd))}</div><div class="s" style="margin-top:7px">Net profit here means interest collected minus commission earned on settled loans and net principal written off. It is not the cash balance. New repayments use explicit allocations; older payments are estimated until reconciled.</div>
  ${cloudCard()}${'Notification'in window&&Notification.permission==='default'?`<div class="t" style="margin-top:12px"><b style="font-size:15px">Get due-date alerts</b><div class="s">Phone notification when loans are due or overdue.</div><div class="bar"><button class="btn p" onclick="askN()">Enable alerts</button></div></div>`:''}
  <h3>Needs attention</h3>${al.length?al.map(x=>`<div class="row" onclick="lDet('${x.l.id}')"><div class="av">${esc(B(x.l.bid).name[0])}</div><div><div class="n">${esc(B(x.l.bid).name)}</div>
  <div class="s ${x.c.st==='Overdue'?'red':'amb'}">${x.c.st==='Overdue'?'Overdue by '+x.c.od+' days':x.c.dtd?'Due in '+x.c.dtd+' days':'Due today'}</div></div><div class="r"><b>${inr(x.c.bal)}</b><div style="margin-top:6px">${waBtn(x.l)}</div></div></div>`).join(''):'<div class="em">All clear ✓</div>'}<h3>Due calendar</h3>${cal()}`}
@@ -285,13 +349,13 @@ function waMsg(l){const c=calc(l),b=B(l.bid),st=c.st==='Closed'?'fully paid':c.s
 function waLink(l){const n=waNum(B(l.bid).phone);return n?`https://wa.me/${n}?text=${encodeURIComponent(waMsg(l))}`:''}
 const waBtn=(l,t='WhatsApp')=>{const h=waLink(l);return h?`<a class="wa" href="${h}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t}</a>`:''};
 function cal(){const t=today(),d0=new Date(),base=new Date(d0.getFullYear(),d0.getMonth()+cm,1),y=base.getFullYear(),m=base.getMonth(),n=new Date(y,m+1,0).getDate(),mp={};
- D.l.filter(l=>!l.archived).forEach(l=>{const c=calc(l);if(c.st==='Bad')return;const o=mp[c.due]||(mp[c.due]={});o[c.st==='Overdue'?'red':c.st==='Active'?'amb':'grn']=1});
+ D.l.filter(l=>!l.archived).forEach(l=>{const c=calc(l);if(c.st==='Bad')return;const dates=l.periods?.length?(c.schedule||[]).filter(s=>s.outstanding>0.001).map(s=>s.dueDate):[c.due];dates.forEach(dt=>{const o=mp[dt]||(mp[dt]={});o[dt<today()?'red':c.st==='Closed'?'grn':'amb']=1;});});
  let h='<span></span>'.repeat(base.getDay());
  for(let d=1;d<=n;d++){const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,o=mp[k];
   h+=`<a class="${k===t?'t0':''}" onclick="dayDet('${k}')">${d}${o?`<u class="${o.red?'red':o.amb?'':'grn'}"></u>`:''}</a>`}
  return`<div class="cal"><div class="hd"><button onclick="cm--;render()">‹</button><b>${base.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</b><button onclick="cm++;render()">›</button></div>
  <div class="cg">${[...'SMTWTFS'].map(x=>`<i>${x}</i>`).join('')}${h}</div><div class="s" style="margin-top:8px;text-align:center"><span class="red">●</span> overdue &nbsp; <span class="amb">●</span> due &nbsp; <span class="grn">●</span> paid</div></div>`}
-function dayDet(k){const ls=D.l.filter(l=>!l.archived&&calc(l).st!=='Bad'&&calc(l).due===k),ps=[];D.l.filter(l=>!l.archived).forEach(l=>livePays(l).forEach(p=>{if(p.d===k)ps.push({l,p})}));
+function dayDet(k){const ls=D.l.filter(l=>!l.archived&&calc(l).st!=='Bad'&&(l.periods?.length?(calc(l).schedule||[]).some(s=>s.dueDate===k&&s.outstanding>0.001):calc(l).due===k)),ps=[];D.l.filter(l=>!l.archived).forEach(l=>livePays(l).forEach(p=>{if(p.d===k)ps.push({l,p})}));
  S(`<h2>${fd(k)}</h2><h3>Loans due (${ls.length})</h3>${ls.length?ls.map(l=>{const c=calc(l),b=B(l.bid);return`<div class="t" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><div><div class="n">${esc(b.name)}</div><div class="s">${no(l)} · balance ${inr(Math.max(c.bal,0))}</div></div>${tag(c)}</div>
  <div class="bar"><button class="btn" onclick="lDet('${l.id}')">Open</button>${b.phone?`<a class="btn" href="tel:${esc(b.phone)}" style="text-decoration:none">Call</a>`:''}${waBtn(l)}</div></div>`}).join(''):'<div class="s">No loans due this day</div>'}
  <h3>Received (${ps.length})</h3>${ps.length?ps.map(x=>`<div class="kv" onclick="lDet('${x.l.id}')"><span>${esc(B(x.l.bid).name)} · ${esc(x.p.mode||'')}</span><span>${inr(x.p.a)}</span></div>`).join(''):'<div class="s">No payments this day</div>'}
@@ -299,7 +363,7 @@ function dayDet(k){const ls=D.l.filter(l=>!l.archived&&calc(l).st!=='Bad'&&calc(
 
 /* ---- partners ---- */
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
-function badSet(id,on){const l=Ln(id);if(on){const c=calc(l);if(c.principalOutstanding<=0.001)return alert('There is no outstanding principal to write off.');if(!confirm('Write off '+inr(c.principalOutstanding)+' of outstanding principal as bad debt? This amount will be recorded as the loss on the write-off date.'))return;l.bad={d:today(),at:new Date().toISOString(),principal:c.principalOutstanding,interest:c.interestOutstanding,charges:Math.max(0,(l.chg||0)-c.chargesCollected)};audit('BAD_DEBT_WRITTEN_OFF','loan',id,`${inr(l.bad.principal)} principal`)}else{if(!confirm('Undo this bad-debt write-off?'))return;audit('BAD_DEBT_REVERSED','loan',id,`${inr(l.bad?.principal||0)} principal write-off reversed`);delete l.bad}sv();toast(on?'Bad debt recorded':'Bad debt reversed');lDet(id)}
+function badSet(id,on){const l=Ln(id);if(on){const c=calc(l);if(c.principalOutstanding<=0.001)return alert('There is no outstanding principal to write off.');if(!confirm('Write off '+inr(c.principalOutstanding)+' of outstanding principal as bad debt? This amount will be recorded as the loss on the write-off date.'))return;l.bad={d:today(),at:new Date().toISOString(),principal:c.principalOutstanding,interest:c.interestOutstanding,charges:money(c.chargesOutstanding??Math.max(0,(l.chg||0)-c.chargesCollected))};audit('BAD_DEBT_WRITTEN_OFF','loan',id,`${inr(l.bad.principal)} principal`)}else{if(!confirm('Undo this bad-debt write-off?'))return;audit('BAD_DEBT_REVERSED','loan',id,`${inr(l.bad?.principal||0)} principal write-off reversed`);delete l.bad}sv();toast(on?'Bad debt recorded':'Bad debt reversed');lDet(id)}
 function isSetoffNote(note){return /\b(balanced?|set[ -]?off|offset|against\s+.*own\s+loan)\b/i.test(String(note||''))}
 function possibleDuplicateSettlement(partner,d,amount,note,type,loanId){
  const norm=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase(),target=money(amount);
@@ -436,92 +500,117 @@ function bDet(id){const b=B(id),ls=D.l.filter(l=>l.bid===id),kv=(a,x)=>x?`<div c
 window.bDet=bDet;function bDel(id){if(D.l.some(l=>l.bid===id))return alert('Archive or resolve this borrower’s loans first.');if((B(id).identityDocs||[]).length)return alert('This borrower has documents in private storage. Delete the document records first if they are no longer required, then delete the borrower.');if(!confirm('Delete this borrower?'))return;audit('BORROWER_DELETED','borrower',id,B(id).name);D.b=D.b.filter(b=>b.id!==id);sv();sh.close()}
 
 /* ---------- loan ---------- */
-function lForm(bid,id){if(!D.b.length)return bForm();const l=id?Ln(id):{};bid=bid||l.bid||D.b[0].id;const pp=id?(l.pid||''):(B(bid).pid||''),ct=id?(l.commissionType||(l.cpct!=null?'percent':'fixed')):'fixed',cv=id?(l.commissionValue!=null?l.commissionValue:(l.commissionAmount!=null?l.commissionAmount:(l.cpct!=null?l.cpct:(calc(l).com||0)))):'',rv=l.per==='y'?+(l.rate/12).toFixed(4):l.rate;
+function lForm(bid,id){if(!D.b.length)return bForm();const l=id?Ln(id):{};bid=bid||l.bid||D.b[0].id;const pp=id?(l.pid||''):(B(bid).pid||''),ct=id?(l.commissionType||(l.cpct!=null?'percent':'fixed')):'fixed',cv=id?(l.commissionValue!=null?l.commissionValue:(l.commissionAmount!=null?l.commissionAmount:(l.cpct!=null?l.cpct:(calc(l).com||0)))):'',rv=l.per==='y'?+(l.rate/12).toFixed(4):l.rate,im=l.interestMode||(l.periods?.slice(-1)[0]?.interestMode)||'maturity',termLocked=!!(id&&l.periods?.length&&(livePays(l).length||l.periods.length>1));
  S(`<h2>${id?'Edit':'New'} loan</h2><form onsubmit="lSave(event,'${id||''}')">
  ${sel('lb','Borrower',D.b.map(b=>[b.id,esc(b.name)]),bid,id?'disabled':'onchange=fill()')}
  <div class="g2">${f('la','Loan amount ₹ *',l.amt,'type=number min=1 step=0.01 required oninput=pv()')}${f('ld','Disbursed on *',l.date||today(),'type=date required oninput=pv()')}
  ${f('lr','Interest % per month *',rv,'type=number min=0 step=any required oninput=pv()')}${sel('lm','Disbursed via',MODES,l.mode||'Cash')}
  ${f('lt','Tenure: months',l.months==null?'':l.months,'type=number min=0 step=1 inputmode=numeric oninput=pv()')}${f('ltd','and days',l.days||'','type=number min=0 step=1 inputmode=numeric oninput=pv()')}</div>
- <div class="pv" id="pv"></div>${D.p.length?`<div class="g2">${sel('lpid','Partner',[['','None (direct)'],...D.p.map(p=>[p.id,esc(p.name)])],pp,'onchange=pv()')}${sel('lct','Commission type',[['fixed','Fixed amount (₹)'],['percent','Percentage of total loan interest (%)']],ct,'onchange=pv()')}</div>${f('lcom','Commission value',cv,'type=number min=0 step=any oninput=pv()')}<div class="s">Percentage commission is calculated on the loan’s total scheduled interest. Commission becomes earned only after full repayment.</div>`:''}${f('lu','Purpose',l.purpose)}
+ ${sel('lim','Interest payment schedule',[['monthly','Monthly interest; principal at maturity'],['maturity','All interest at maturity']],im,'onchange=pv()')}
+ ${termLocked?'<div class="s">Financial terms are locked because this loan has payment history or extensions. Use Extend loan to agree a new period without rewriting history.</div>':''}
+ <div class="pv" id="pv"></div>${D.p.length?`<div class="g2">${sel('lpid','Partner',[['','None (direct)'],...D.p.map(p=>[p.id,esc(p.name)])],pp,'onchange=pv()')}${sel('lct','Commission type',[['fixed','Fixed amount (₹)'],['percent','Percentage of total loan interest (%)']],ct,'onchange=pv()')}</div>${f('lcom','Commission value',cv,'type=number min=0 step=any oninput=pv()')}<div class="s">Percentage commission is calculated on total period interest. Commission becomes earned only after full repayment.</div>`:''}${f('lu','Purpose',l.purpose)}
  <div class="g2">${f('lc','Collateral',l.collateral)}${f('lcv','Collateral value ₹',l.cval||'','type=number min=0 step=0.01')}${f('lg','Guarantor',l.gname)}${f('lgp','Guarantor phone',l.gphone,'type=tel')}
  ${f('ldc','Document / pronote no.',l.docs)}${f('lch','Other charges ₹',l.chg||'','type=number min=0 step=0.01 oninput=pv()')}</div>${f('ln','Notes',l.notes)}
  <div class="bar"><button class="btn p">Save</button><button type="button" class="btn" onclick="C()">Cancel</button></div></form>`,id?()=>lDet(id):0);
- if(!id)fill();else pv()}
-function fill(){const b=B($('#lb').value),p=D.l.filter(x=>x.bid===b.id).pop()||{};
- $('#lr').value=p.rate?(p.per==='y'?+(p.rate/12).toFixed(4):p.rate):'';$('#lt').value=p.months==null?'':p.months;$('#ltd').value=p.days||'';$('#lg').value=p.gname||b.gname||'';$('#lgp').value=p.gphone||b.gphone||'';
- if($('#lpid')){$('#lpid').value=b.pid||'';$('#lcom').value=''}pv()}
-function pv(){const a=+$('#la').value,r=+$('#lr').value,m=+$('#lt').value||0,dy=+$('#ltd').value||0,d=$('#ld').value,ch=+$('#lch').value||0,cv=+($('#lcom')?$('#lcom').value:0)||0,ct=$('#lct')?$('#lct').value:'fixed';
- $('#pv').textContent=a&&(m||dy)&&d?(i=>{const cm=ct==='percent'?i*cv/100:cv;return`Interest ${inr(i)} · Total receivable ${inr(a+i+ch)} · Due ${fd(dueOf({date:d,months:m,days:dy}))}${$('#lpid')&&$('#lpid').value?' · Potential commission '+inr(cm):''}`})(a*r/100*(m+dy/30)):''}
+ if(termLocked){['la','ld','lr','lt','ltd','lim'].forEach(x=>{const e=$('#'+x);if(e)e.disabled=true;});}if(!id)fill();else pv()}
+function fill(){const b=B($('#lb').value),p=D.l.filter(x=>x.bid===b.id).pop()||{};$('#lr').value=p.rate?(p.per==='y'?+(p.rate/12).toFixed(4):p.rate):'';$('#lt').value=p.months==null?'':p.months;$('#ltd').value=p.days||'';$('#lg').value=p.gname||b.gname||'';$('#lgp').value=p.gphone||b.gphone||'';if($('#lim'))$('#lim').value=p.interestMode||'maturity';if($('#lpid')){$('#lpid').value=b.pid||'';$('#lcom').value=''}pv()}
+function pv(){const a=+$('#la')?.value,r=+$('#lr')?.value,m=+$('#lt')?.value||0,dy=+$('#ltd')?.value||0,d=$('#ld')?.value,ch=+$('#lch')?.value||0,cv=+($('#lcom')?$('#lcom').value:0)||0,ct=$('#lct')?$('#lct').value:'fixed',mode=$('#lim')?$('#lim').value:'maturity';const node=$('#pv');if(!node)return;node.textContent=a&&(m||dy)&&d?(i=>{const cm=ct==='percent'?i*cv/100:cv,monthly=money(a*r/100),due=dueOf({date:d,months:m,days:dy});return`Interest ${inr(i)} · Total receivable ${inr(a+i+ch)} · Maturity ${fd(due)} · ${mode==='monthly'?`Monthly interest ${inr(monthly)}; principal at maturity`:'All interest + principal at maturity'}${$('#lpid')&&$('#lpid').value?' · Potential commission '+inr(cm):''}`})(a*r/100*(m+dy/30)):''}
+function loanTermChanges(old,d){const keys=['amt','date','rate','per','months','days','chg','interestMode'];return keys.filter(k=>{if(k==='interestMode'){const before=old.interestMode||old.periods?.slice(-1)[0]?.interestMode||'maturity';return before!==(d.interestMode||'maturity');}if(k==='date'||k==='per')return String(old[k]||'')!==String(d[k]||'');return Math.abs((Number(old[k])||0)-(Number(d[k])||0))>0.000001;});}
 function lSave(e,id){
- e.preventDefault();const v=i=>$('#'+i).value.trim(),m=Number(v('lt'))||0,dy=Number(v('ltd'))||0;
- if(!(m+dy>0)||m<0||dy<0||!Number.isInteger(m)||!Number.isInteger(dy))return alert('Enter a valid tenure using non-negative whole months and days.');
- const amount=money(v('la')),rate=Number(v('lr')),chg=money(v('lch')),date=v('ld');
- if(!(amount>0&&Number.isFinite(amount)))return alert('Enter a valid loan amount.');
- if(!(rate>=0&&Number.isFinite(rate)))return alert('Enter a valid interest rate.');
- if(!date||Number.isNaN(Date.parse(date+'T00:00:00')))return alert('Enter a valid disbursement date.');
- if(chg<0)return alert('Other charges cannot be negative.');
- const pid=$('#lpid')?$('#lpid').value:'',old=id?Ln(id):null,commissionType=$('#lct')?v('lct'):'fixed',commissionValue=pid?(Number(v('lcom'))||0):0,
- oldType=old?(old.commissionType||(old.cpct!=null?'percent':'fixed')):'fixed',oldValue=old?(old.commissionValue!=null?Number(old.commissionValue):(old.commissionAmount!=null?Number(old.commissionAmount):(old.cpct!=null?Number(old.cpct):0))):0,
- hasPayout=old?loanCommissionPaid(old)>0.001:false;
- if(old&&hasPayout&&old.pid!==pid)return alert('This loan has an active commission payout in the partner ledger. Reverse that payout before changing its partner.');
- if(old&&hasPayout&&(oldType!==commissionType||Math.abs(oldValue-commissionValue)>0.001))return alert('Commission terms cannot be changed after a payout has been recorded. Reverse the payout first.');
- if(commissionValue<0)return alert('Commission cannot be negative.');if(commissionType==='percent'&&commissionValue>100)return alert('Commission percentage cannot exceed 100%.');if(commissionType==='fixed'&&commissionValue>0&&!Number.isFinite(commissionValue))return alert('Enter a valid fixed commission amount.');
- if(Number(v('lcv'))<0)return alert('Collateral value cannot be negative.');if(date>today())return alert('A loan disbursement date cannot be in the future.');
- const d={bid:$('#lb').value,amt:amount,date,rate,per:'m',months:m,days:dy,mode:v('lm'),purpose:v('lu'),collateral:v('lc'),cval:Number(v('lcv'))||0,gname:v('lg'),gphone:v('lgp'),docs:v('ldc'),chg,notes:v('ln'),pid,commissionType,commissionValue};
- if(old&&livePays(old).some(p=>p.d<date))return alert('The revised disbursement date cannot be after an existing repayment date.');if(old&&livePays(old).length){const proposed=calc({...old,...d});if(proposed.bal<-.001)return alert('These revised loan terms would make recorded repayments exceed the new total receivable by '+inr(-proposed.bal)+'. Adjust or reconcile the repayment history first.');}
- if(old){
-  const core=['amt','date','rate','months','days','chg'],changed=core.filter(k=>(Number(old[k])||0)!==(Number(d[k])||0));
-  if(old.bad&&changed.length)return alert('Undo the bad-debt write-off before changing the loan amount, rate, tenure, date or charges.');
-  if(hasPayout&&changed.length)return alert('Financial loan terms cannot be changed after commission has been settled against this loan. Reverse the relevant commission settlement first, then make the correction.');
-  if(livePays(old).length&&changed.length&&!confirm('You are changing '+changed.join(', ')+'. This will recalculate interest and balances for the loan history. Continue?'))return;
-  const before={amt:old.amt,date:old.date,rate:old.rate,months:old.months,days:old.days,chg:old.chg,pid:old.pid||'',commissionType:oldType,commissionValue:oldValue};
-  const after={amt:d.amt,date:d.date,rate:d.rate,months:d.months,days:d.days,chg:d.chg,pid:d.pid,commissionType:d.commissionType,commissionValue:d.commissionValue};
-  const auditFields=Object.keys(after).filter(k=>String(before[k]??'')!==String(after[k]??'')),auditDiff=auditFields.map(k=>`${k}: ${before[k]??'(none)'} → ${after[k]??'(none)'}`).join('; ');
-  Object.assign(old,d);audit('LOAN_UPDATED','loan',id,auditDiff||'Non-financial loan details updated');
- }else{id=uid('L');D.l.push({id,no:++D.n,pays:[],commPays:[],...d});audit('LOAN_CREATED','loan',id,no(Ln(id)));}
+ e.preventDefault();const v=i=>$('#'+i).value.trim(),m=Number(v('lt'))||0,dy=Number(v('ltd'))||0;if(!(m+dy>0)||m<0||dy<0||!Number.isInteger(m)||!Number.isInteger(dy))return alert('Enter a valid tenure using non-negative whole months and days.');
+ const amount=money(v('la')),rate=Number(v('lr')),chg=money(v('lch')),date=v('ld'),interestMode=v('lim')||'maturity';if(!(amount>0&&Number.isFinite(amount)))return alert('Enter a valid loan amount.');if(!(rate>=0&&Number.isFinite(rate)))return alert('Enter a valid interest rate.');if(!date||Number.isNaN(Date.parse(date+'T00:00:00')))return alert('Enter a valid disbursement date.');if(chg<0)return alert('Other charges cannot be negative.');if(date>today())return alert('A loan disbursement date cannot be in the future.');
+ const pid=$('#lpid')?$('#lpid').value:'',old=id?Ln(id):null,commissionType=$('#lct')?v('lct'):'fixed',commissionValue=pid?(Number(v('lcom'))||0):0,oldType=old?(old.commissionType||(old.cpct!=null?'percent':'fixed')):'fixed',oldValue=old?(old.commissionValue!=null?Number(old.commissionValue):(old.commissionAmount!=null?Number(old.commissionAmount):(old.cpct!=null?Number(old.cpct):0))):0,hasPayout=old?loanCommissionPaid(old)>0.001:false;
+ if(old&&hasPayout&&old.pid!==pid)return alert('This loan has an active commission payout in the partner ledger. Reverse that payout before changing its partner.');if(old&&hasPayout&&(oldType!==commissionType||Math.abs(oldValue-commissionValue)>0.001))return alert('Commission terms cannot be changed after a payout has been recorded. Reverse the payout first.');if(commissionValue<0)return alert('Commission cannot be negative.');if(commissionType==='percent'&&commissionValue>100)return alert('Commission percentage cannot exceed 100%.');if(Number(v('lcv'))<0)return alert('Collateral value cannot be negative.');
+ const d={bid:$('#lb').value,amt:amount,date,rate,per:'m',months:m,days:dy,interestMode,mode:v('lm'),purpose:v('lu'),collateral:v('lc'),cval:Number(v('lcv'))||0,gname:v('lg'),gphone:v('lgp'),docs:v('ldc'),chg,notes:v('ln'),pid,commissionType,commissionValue};
+ if(old&&old.periods?.length&&(old.periods.length>1||livePays(old).length)){const changed=loanTermChanges(old,d);if(changed.length)return alert('This loan has an established financial history. Use Extend loan to agree new financial terms without changing previous periods.');}
+ if(old&&livePays(old).some(p=>p.d<date))return alert('The revised disbursement date cannot be after an existing repayment date.');if(old&&livePays(old).length&&!old.periods?.length){const proposed=calc({...old,...d});if(proposed.bal<-.001)return alert('These revised loan terms would make recorded repayments exceed the new total receivable by '+inr(-proposed.bal)+'. Adjust or reconcile the repayment history first.');}
+ if(old){const changed=loanTermChanges(old,d);if(old.bad&&changed.length)return alert('Undo the bad-debt write-off before changing financial terms.');if(hasPayout&&changed.length)return alert('Financial terms cannot be changed after commission settlement. Reverse the payout first.');if(livePays(old).length&&changed.length&&!confirm('You are changing '+changed.join(', ')+'. This will recalculate interest and balances for the loan history. Continue?'))return;
+  const before={amt:old.amt,date:old.date,rate:old.rate,per:old.per||'m',months:old.months,days:old.days,chg:old.chg,interestMode:old.interestMode||old.periods?.slice(-1)[0]?.interestMode||'maturity',pid:old.pid||'',commissionType:oldType,commissionValue:oldValue},after={amt:d.amt,date:d.date,rate:d.rate,per:d.per,months:d.months,days:d.days,chg:d.chg,interestMode:d.interestMode,pid:d.pid,commissionType:d.commissionType,commissionValue:d.commissionValue},auditFields=Object.keys(after).filter(k=>String(before[k]??'')!==String(after[k]??'')),auditDiff=auditFields.map(k=>`${k}: ${before[k]??'(none)'} → ${after[k]??'(none)'}`).join('; ');
+  Object.assign(old,d);if(old.periods?.length&&!livePays(old).length){const p=makePeriod(date,m,dy,rate,interestMode,amount,1,0);p.id=old.periods[0].id;old.periods=[p];}audit('LOAN_UPDATED','loan',id,auditDiff||'Non-financial loan details updated');
+ }else{id=uid('L');const loan={id,no:++D.n,pays:[],commPays:[],...d};loan.periods=[makePeriod(date,m,dy,rate,interestMode,amount,1,0)];D.l.push(loan);audit('LOAN_CREATED','loan',id,no(loan));}
  sv();lDet(id);
+}
+
+function extensionCloseInterest(p,date){const due=periodDueDate(p),end=date<due?date:due,factor=Math.min(periodFactor(p.startDate,end),Number(p.months||0)+Number(p.days||0)/30);return money((Number(p.principalBasis)||0)*(Number(p.rate)||0)/100*factor);}
+function extensionInterestChanged(id){const l=Ln(id),p=l?.periods?.slice(-1)[0];if(!l||!p||!$('#exoldint')||!$('#excap'))return;const c=calc(l),agreed=money($('#exoldint').value),openAfterClose=money(Math.max(0,c.interestOutstanding+agreed-periodInterest(p)));$('#excap').max=openAfterClose.toFixed(2);const cap=money($('#excap').value);if(cap>openAfterClose+0.001){$('#excap').value=openAfterClose.toFixed(2);}$('#exhint').textContent=`Unpaid interest available to capitalise: ${inr(openAfterClose)}. New interest basis: ${inr(c.principalOutstanding+money($('#excap').value))}. Any remainder remains separately payable.`;}
+function extensionDateChanged(id){const l=Ln(id),p=l?.periods?.slice(-1)[0];if(!l||!p)return;const date=$('#exd').value;if(!date)return;const v=extensionCloseInterest(p,date);$('#exoldint').value=v.toFixed(2);$('#exoldhint').textContent=`Calculated closing interest for ${fd(date)}: ${inr(v)}. You may adjust this amount by agreement.`;extensionInterestChanged(id);}
+function extendForm(id){const l=Ln(id);if(!l)return;if(l.archived)return alert('Restore this archived loan before extending it.');ensureLoanPeriods(l);const c=calc(l),p=l.periods.slice(-1)[0];if(c.principalOutstanding<=0.001)return alert('There is no principal outstanding to extend.');if(l.bad||l.settlement)return alert('A written-off or settled loan cannot be extended.');
+ const baseInterest=extensionCloseInterest(p,today());S(`<h2>Extend ${no(l)}</h2><div class="period-card"><div class="period-title">Current period</div><div class="period-meta">${periodSummary(p)} · Maturity ${fd(periodDueDate(p))}</div><div style="margin-top:8px">Principal outstanding <b>${inr(c.principalOutstanding)}</b></div><div class="s">Total unpaid interest carried into the extension ${inr(c.interestOutstanding)}</div></div>
+ <form onsubmit="extendSave(event,'${id}')"><label>Extension agreement date</label><input id="exd" type="date" value="${today()}" required onchange="extensionDateChanged('${id}')">
+ <div class="g2"><div>${f('exr','New interest rate % per month',p.rate,'type=number min=0 step=any required')}</div><div>${f('exm','New tenure: months',p.months,'type=number min=0 step=1 required')}</div><div>${f('exdays','Additional days',p.days||0,'type=number min=0 step=1')}</div><div>${sel('exmode','Interest payment schedule',[['monthly','Monthly interest'],['maturity','All interest at maturity']],p.interestMode||'maturity')}</div></div>
+ <div class="period-card" style="margin-top:14px"><b>Old-period interest agreed at extension</b><label>Closing interest for previous period ₹</label><input id="exoldint" type="number" min="0" step="0.01" value="${baseInterest.toFixed(2)}" required oninput="extensionInterestChanged('${id}')"><div class="s">Default is prorated flat interest to the extension date when extending early, or the full contracted interest on/after maturity. Change this only when both parties agree a different closing amount.</div><div class="s" id="exoldhint"></div><hr style="border:0;border-top:1px solid #e4e2de;margin:13px 0"><b>Unpaid interest treatment</b><div class="s" style="margin-top:4px">Enter the portion of unpaid interest that will be added to the new principal. Capitalisation applies to the oldest unpaid interest first. Any remainder stays separately payable and does not earn interest-on-interest.</div><label>Interest to capitalise ₹</label><input id="excap" type="number" min="0" step="0.01" value="0" placeholder="0 = carry separately"><div class="s" id="exhint">New interest basis will be calculated from outstanding principal plus capitalised interest.</div></div>
+ ${f('exnote','Extension agreement / notes','')}
+ <div class="bar"><button class="btn p">Confirm extension</button><button type="button" class="btn" onclick="C()">Cancel</button></div></form>`);
+ $('#excap').max=c.interestOutstanding.toFixed(2);$('#excap').addEventListener('input',()=>{$('#exhint').textContent=`New interest basis: ${inr(c.principalOutstanding+money($('#excap').value))}. Remaining unpaid interest stays separately payable.`;});extensionDateChanged(id);
+}
+function extendSave(e,id){e.preventDefault();const l=Ln(id);if(!l)return;ensureLoanPeriods(l);const p=l.periods.slice(-1)[0],date=$('#exd').value,m=Number($('#exm').value),days=Number($('#exdays').value)||0,rate=Number($('#exr').value),mode=$('#exmode').value,cap=money($('#excap').value),note=$('#exnote').value.trim();
+ if(!date||date<p.startDate||date>today())return alert('Extension date must be between the current period start and today.');const lastPaymentDate=livePays(l).map(x=>x.d).filter(Boolean).sort().pop();if(lastPaymentDate&&date<lastPaymentDate)return alert('The extension date cannot be earlier than a repayment already recorded on '+fd(lastPaymentDate)+'. Reconcile the payment date first if it was entered incorrectly.');if(!Number.isInteger(m)||!Number.isInteger(days)||m<0||days<0||m+days<=0)return alert('Enter a valid extension tenure.');if(!(rate>=0&&Number.isFinite(rate)))return alert('Enter a valid new monthly interest rate.');
+ const oldDue=periodDueDate(p),wasEarly=date<oldDue,actualInterest=money($('#exoldint').value),paidOnPeriod=interestPaidForPeriod(l,p.id);
+ if(!Number.isFinite(actualInterest)||actualInterest<paidOnPeriod-0.001)return alert('Closing interest cannot be lower than interest already recorded as paid for this period ('+inr(paidOnPeriod)+').');
+ if(Math.abs(actualInterest-periodInterest(p))>0.001&&!note)return alert('Add a short note explaining the agreed adjustment to the previous period interest.');
+ const adjustedOld={...p,closedDate:date,closedEarly:wasEarly,closedReason:'extension',extensionNote:note,status:'extended',...((Math.abs(actualInterest-periodInterest(p))>0.001||wasEarly)?{actualInterestAmount:actualInterest}:{})};
+ const candidate={...l,periods:[...l.periods.slice(0,-1),adjustedOld]},closed=calc(candidate);
+ if(!Number.isFinite(cap)||cap<0||cap>closed.interestOutstanding+0.001)return alert('Capitalised interest cannot exceed total unpaid interest after closing the prior period ('+inr(closed.interestOutstanding)+').');
+ const basis=money(closed.principalOutstanding+cap);if(basis<=0)return alert('The new interest basis must be greater than zero.');
+ const np=makePeriod(date,m,days,rate,mode,basis,p.seq+1,cap);
+ // Commit only after all validations; a failed form submit must not mutate the prior period.
+ l.periods[l.periods.length-1]=adjustedOld;l.periods.push(np);l.rate=rate;l.per='m';l.months=m;l.days=days;l.interestMode=mode;
+ (l.pays||[]).forEach(x=>{if(!x.periodId)x.periodId=periodForPayment(l,x);});
+ audit('LOAN_EXTENDED','loan',id,`Period ${np.seq} starts ${date}; principal carried ${inr(closed.principalOutstanding)}; capitalised interest ${inr(cap)}; new basis ${inr(basis)}; ${rate}% monthly; ${tl(np)}; ${mode==='monthly'?'monthly interest':'interest on maturity'}. ${wasEarly?'Prior period closed early and interest prorated to the extension date.':'Prior period closed at/after maturity; no automatic extra interest charged for the gap after maturity.'} ${note}`);
+ sv();lDet(id);
+}
+function settlementForm(id){const l=Ln(id);if(!l)return;ensureLoanPeriods(l);const c=calc(l);if(c.bal<=0.001)return alert('This loan is already settled.');
+ S(`<h2>Negotiated full settlement</h2><div class="period-card"><div class="period-meta">${no(l)} · ${esc(B(l.bid).name)}</div><div style="margin-top:7px">Contractual balance <b>${inr(c.bal)}</b></div><div class="s">Interest outstanding ${inr(c.interestOutstanding)} · Other charges ${inr(c.chargesOutstanding)} · Principal outstanding ${inr(c.principalOutstanding)}</div></div>
+ <form onsubmit="settlementSave(event,'${id}')"><label>Settlement received on</label><input id="std" type="date" value="${today()}" required>${f('sta','Agreed full settlement received ₹',c.bal.toFixed(2),'type=number min=0.01 step=0.01 required')}${f('stn','Negotiation / waiver agreement note','')}
+ <div class="s">The amount entered is treated as received in full. Any difference from the contractual balance is recorded explicitly as a negotiated waiver, allocated interest first, then charges, then principal.</div>
+ <div class="bar"><button class="btn p">Record full settlement</button><button type="button" class="btn" onclick="C()">Cancel</button></div></form>`);
+}
+function settlementSave(e,id){e.preventDefault();const l=Ln(id);if(!l)return;ensureLoanPeriods(l);const c=calc(l),amount=money($('#sta').value),date=$('#std').value,note=$('#stn').value.trim();if(!date||date<l.date||date>today())return alert('Settlement date must be between disbursement and today.');const lastPaymentDate=livePays(l).map(x=>x.d).filter(Boolean).sort().pop(),latestPeriodStart=l.periods?.slice(-1)[0]?.startDate;if(lastPaymentDate&&date<lastPaymentDate)return alert('Settlement date cannot be earlier than a repayment already recorded on '+fd(lastPaymentDate)+'.');if(latestPeriodStart&&date<latestPeriodStart)return alert('Settlement date cannot be before the latest extension agreement date ('+fd(latestPeriodStart)+').');if(!(amount>0&&Number.isFinite(amount)))return alert('Enter a valid amount received.');if(amount>c.bal+0.001)return alert('Settlement received cannot exceed the contractual balance of '+inr(c.bal)+'.');
+ let left=amount,pi=money(Math.min(left,c.interestOutstanding));left=money(left-pi);const pc=money(Math.min(left,c.chargesOutstanding));left=money(left-pc);const pp=money(Math.min(left,c.principalOutstanding));
+ const waivers={id:uid('W'),date,interest:money(c.interestOutstanding-pi),charges:money(c.chargesOutstanding-pc),principal:money(c.principalOutstanding-pp),note,createdAt:new Date().toISOString()};if(money(waivers.interest+waivers.charges+waivers.principal)>0.001&&!note)return alert('Add a note explaining the negotiated waiver / concession before recording this settlement.');l.pays.push({id:uid('P'),d:date,at:new Date().toISOString(),a:amount,i:pi,ch:pc,p:pp,mode:'Settlement',ref:'Negotiated full settlement',settlement:true});l.waivers=l.waivers||[];l.waivers.push(waivers);l.settlement={date,agreedAmount:amount,contractBalance:c.bal,waivedAmount:money(waivers.interest+waivers.charges+waivers.principal),note,createdAt:new Date().toISOString()};audit('NEGOTIATED_SETTLEMENT_RECORDED','loan',id,`Received ${inr(amount)} against contractual balance ${inr(c.bal)}; waived ${inr(l.settlement.waivedAmount)} (interest ${inr(waivers.interest)}, charges ${inr(waivers.charges)}, principal ${inr(waivers.principal)}). ${note}`);sv();lDet(id);
 }
 function lDet(id){const l=Ln(id),c=calc(l),b=B(l.bid);let run=c.tot;const loanPayoutRows=loanPayoutHistory(l);const partnerPayable=l.pid?pStat(l.pid).payable:0,loanPayoutRoom=l.pid?Math.min(Math.max(0,c.com-loanCommissionPaid(l)),partnerPayable):0;const kv=(a,x)=>x?`<div class="kv"><span>${a}</span><span>${x}</span></div>`:'';
  const ps=sp(l).map(p=>{if(!p.reversed)run-=p.a;return`<tr><td>${fd(p.d)}<div class="s">${esc(p.mode||'')}${p.reversed?' · REVERSED':''}</div></td><td>${inr(p.a)}</td><td>${inr(run)}</td><td>${!p.reversed?`<a onclick="reconcileP('${id}','${p.id}')" style="color:var(--ac)">${p.i==null?'Reconcile split':'Edit split'}</a> <a onclick="rP('${id}','${p.id}')" style="color:var(--ac)">Receipt</a> <a onclick="dP('${id}','${p.id}')" class="red">Reverse</a>`:''}</td></tr>`}).join('');
  S(`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h2 onclick="bDet('${l.bid}')" style="color:var(--ac)">${esc(b.name)}</h2><span class="s">${no(l)}</span></div>${tag(c)}</div>
  <div class="big ${c.bal>0?'':'grn'}">${inr(c.bal)}</div><div class="s">balance of ${inr(c.tot)} receivable</div>
- <div style="margin-top:10px">${kv('Loan amount',inr(l.amt))}${kv('Interest',`${l.rate}% per ${l.per==='y'?'year':'month'} × ${tl(l)} = ${inr(c.int)}`)}${kv('Other charges',l.chg?inr(l.chg):'')}
- ${kv('Disbursed',fd(l.date)+(l.mode?' · '+esc(l.mode):''))}${kv('Due date',fd(c.due))}${kv('Repaid',inr(c.paid))}${kv('Principal collected',inr(c.principalCollected))}${kv('Interest collected',inr(c.ci)+(l.pays.some(p=>p.i==null&&!p.reversed)?' (includes historical estimate)':''))}${kv('Purpose',esc(l.purpose))}
- ${kv('Collateral',esc(l.collateral)+(l.cval?' ('+inr(l.cval)+')':''))}${kv('Guarantor',esc([l.gname,l.gphone].filter(Boolean).join(' · ')))}${kv('Documents',esc(l.docs))}${l.pid?kv('Partner',esc(Pt(l.pid).name)+' · commission for this loan '+inr(c.com)+' · settled '+inr(loanCommissionPaid(l))+' · pending '+inr(Math.max(0,c.com-loanCommissionPaid(l)))):''}${l.bad?kv('Bad debt','marked '+fd(l.bad.d)+' · principal written off '+inr(l.bad.principal||0)+' · net loss '+inr(c.bd)):''}${kv('Notes',esc(l.notes))}</div>
+ <div style="margin-top:10px">${kv('Loan amount',inr(l.amt))}${l.periods?.length?kv('Total interest across all periods',inr(c.int)):kv('Interest',`${l.rate}% per ${l.per==='y'?'year':'month'} × ${tl(l)} = ${inr(c.int)}`)}${kv('Other charges',l.chg?inr(l.chg):'')}
+ ${kv('Disbursed',fd(l.date)+(l.mode?' · '+esc(l.mode):''))}${kv('Due date',fd(c.due))}${l.periods?.length?kv('Interest payment schedule',l.periods.slice(-1)[0].interestMode==='monthly'?'Monthly interest; principal at maturity':'All interest at maturity'):''}${kv('Repaid',inr(c.paid))}${kv('Principal collected',inr(c.principalCollected))}${kv('Interest collected',inr(c.ci)+(l.pays.some(p=>p.i==null&&!p.reversed)?' (includes historical estimate)':''))}${kv('Purpose',esc(l.purpose))}
+ ${kv('Collateral',esc(l.collateral)+(l.cval?' ('+inr(l.cval)+')':''))}${kv('Guarantor',esc([l.gname,l.gphone].filter(Boolean).join(' · ')))}${kv('Documents',esc(l.docs))}${l.pid?kv('Partner',esc(Pt(l.pid).name)+' · commission for this loan '+inr(c.com)+' · settled '+inr(loanCommissionPaid(l))+' · pending '+inr(Math.max(0,c.com-loanCommissionPaid(l)))):''}${l.bad?kv('Bad debt','marked '+fd(l.bad.d)+' · principal written off '+inr(l.bad.principal||0)+' · net loss '+inr(c.bd)):''}${kv('Notes',esc(l.notes))}</div>${loanPeriodSection(l,c)}
+ ${l.settlement?`<div class="period-card"><b>Negotiated full settlement</b><div class="s">${fd(l.settlement.date)} · Received ${inr(l.settlement.agreedAmount)} · Waived ${inr(l.settlement.waivedAmount)}</div><div class="s">${esc(l.settlement.note||'')}</div></div>`:''}
  ${l.pid?`<h3>Partner commission & payouts</h3><div class="kv"><span>Commission basis</span><b>${(l.commissionType==='percent'||(l.commissionType==null&&l.cpct!=null))?`${esc(l.commissionValue??l.cpct??0)}% of total interest`:'Fixed amount'}</b></div><div class="kv"><span>Potential commission</span><b>${inr(c.potentialCom)}</b></div><div class="kv"><span>Earned commission</span><b>${inr(c.com)}</b></div><div class="kv"><span>Settled (cash + set-off)</span><span>${inr(loanCommissionPaid(l))}</span></div><div class="kv"><span>Payable</span><b>${inr(Math.max(0,c.com-loanCommissionPaid(l)))}</b></div><div class="s">${c.eligible?'Loan fully repaid. Commission is earned.':l.bad?'Loan written off. No commission is earned.':'Commission is not earned until the client fully repays this loan.'}</div>${loanCommissionPaid(l)>c.com?`<div class="s red">Attention: recorded payouts exceed currently earned commission. This may be a historical payout or a repayment reversal. Review the payout history.</div>`:''}${loanPayoutRows.some(x=>x.needsReview)?`<div class="t" style="margin-top:8px;border-color:#9a7136"><b style="font-size:14px">Historical payout needs review</b><div class="s">A legacy payout could not be safely matched or allocated. It is excluded from this loan's settled total until reviewed. New commission payouts for this partner are blocked while this warning remains.</div></div>`:''}${loanPayoutRows.length?loanPayoutRows.map(x=>`<div class="kv"><span>${fd(x.d)}<div class="s">${esc(x.note||'')}${x.mode?' · '+esc(x.mode):''}${x.ref?' · Ref '+esc(x.ref):''} · ${x.needsReview?'Needs review':x.settlementType==='setoff'?'Set-off':'Cash paid'} · Partner ledger${x.reversed?' · REVERSED':''}</div></span><span>${inr(x.a)} ${!x.reversed?`<a onclick="payoutRc('${id}','${x.id}')" style="color:var(--ac)">Receipt</a> <a class="red" onclick="payoutDel('${id}','${x.id}')">Reverse</a>`:''}</span></div>`).join(''):''}<div class="s">The partner ledger is the source of truth. Any unallocated partner payout is reflected in the partner’s overall payable balance.</div><div class="g2" style="margin-top:10px"><input id="cpd" type="date" value="${today()}"><input id="cpa" type="number" min="0.01" step="0.01" max="${loanPayoutRoom.toFixed(2)}" placeholder="Amount ₹"></div><select id="cpt" style="margin-top:8px" onchange="$('#cpmode').disabled=this.value==='setoff'"><option value="cash">Cash paid</option><option value="setoff">Set-off / adjustment</option></select><div class="g2" style="margin-top:8px"><select id="cpmode">${MODES.map(m=>`<option>${m[0]}</option>`).join('')}</select><input id="cpref" placeholder="UTR / reference (optional)"></div><input id="cpn" placeholder="Payment / set-off note" style="margin-top:8px"><div class="bar"><button class="btn p" onclick="payoutAdd('${id}')" ${!c.eligible||loanPayoutRoom<=0.001||(l.pid&&pStat(l.pid).reviewCount)?'disabled':''}>Record commission payout</button><button class="btn" onclick="$('#cpa').value='${loanPayoutRoom.toFixed(2)}'" ${!c.eligible||loanPayoutRoom<=0.001?'disabled':''}>Remaining payable</button></div>`:''}
  ${docSection('loan',id,l.documents)}
  <h3>Repayments</h3>${repaymentAllocationIssues(l).length?`<div class="t" style="margin-bottom:10px;border-color:#9a7136"><b style="font-size:14px">Repayment allocation needs correction</b><div class="s">${repaymentAllocationIssues(l).length} payment split(s) allocate more than the recorded payment amount. Use Edit split on the affected repayment before relying on the interest and principal breakdown.</div></div>`:''}${ps?`<table><tr><th>Date</th><th>Paid</th><th>Balance</th><th></th></tr>${ps}</table>`:'<div class="s">No payments yet</div>'}
- <div class="g2" style="margin-top:12px"><input id="pd" type="date" value="${today()}"><input id="pa" type="number" min="0.01" step="0.01" placeholder="Amount ₹" oninput="suggestAlloc('${id}')">
+ <div class="g2" style="margin-top:12px"><input id="pd" type="date" value="${today()}" onchange="suggestAlloc('${id}')"><input id="pa" type="number" min="0.01" step="0.01" placeholder="Amount ₹" oninput="suggestAlloc('${id}')">
  <select id="pm">${MODES.map(m=>`<option>${m[0]}</option>`).join('')}</select><input id="pr2" placeholder="Reference (optional)"></div>
- <div class="g2"><div><label>Interest portion ₹</label><input id="pi" type="number" min="0" step="0.01" value="" placeholder="Auto" oninput="showAlloc()"></div><div><label>Other charges portion ₹</label><input id="pch" type="number" min="0" step="0.01" value="" placeholder="Auto" oninput="showAlloc()"></div></div><div class="s" id="allocHint">For new payments, interest and charges are allocated first by default. Edit the split if needed. The balance is allocated to principal.</div>
+ <div class="g2"><div><label>Interest portion ₹</label><input id="pi" type="number" min="0" step="0.01" value="" placeholder="Auto" oninput="showAlloc()"></div><div><label>Other charges portion ₹</label><input id="pch" type="number" min="0" step="0.01" value="" placeholder="Auto" oninput="showAlloc()"></div></div><div class="s" id="allocHint">Accrued interest as of the receipt date is allocated first, then other charges, then principal. This applies to partial receipts even when the normal schedule is interest-on-maturity. The lender may adjust the split to match the agreement, but cannot allocate interest that has not accrued by the payment date.</div>
  <div class="bar"><button class="btn p" onclick="aP('${id}')">Record repayment</button>${c.bal>0?`<button class="btn" onclick="$('#pa').value=Math.max(0,${c.bal}).toFixed(2);suggestAlloc('${id}')">Full balance</button>`:''}</div>
  <h3>Receipts & reminders</h3><div class="bar" style="margin-top:0"><button class="btn" onclick="rD('${id}')">Loan receipt</button><button class="btn" onclick="rS('${id}')">Statement</button>${!l.archived&&c.st!=='Bad'?`<button class="btn" onclick="ics([Ln('${id}')])">Calendar reminder</button>${waBtn(l,'WhatsApp reminder')}`:''}</div>
- <div class="bar" style="margin-top:22px"><button class="btn" onclick="lForm('${l.bid}','${id}')">Edit</button>${!l.archived?`<button class="btn d" onclick="lDel('${id}')">Archive</button>`:''}${l.bad?`<button class="btn" onclick="badSet('${id}',0)">Undo bad debt</button>`:`<button class="btn" onclick="badSet('${id}',1)">Mark bad debt</button>`}${l.archived?`<button class="btn p" onclick="lRestore('${id}')">Restore from archive</button>`:''}<button class="btn" onclick="sh.close()" style="margin-left:auto">Close</button></div>`)}
+ <div class="bar" style="margin-top:22px">${c.principalOutstanding>0.001&&c.bal>0.001&&!l.bad&&!l.settlement?`<button class="btn p" onclick="extendForm('${id}')">Extend loan</button>`:''}${c.bal>0.001&&!l.bad&&!l.settlement?`<button class="btn" onclick="settlementForm('${id}')">Negotiated full settlement</button>`:''}<button class="btn" onclick="lForm('${l.bid}','${id}')">Edit</button>${!l.archived?`<button class="btn d" onclick="lDel('${id}')">Archive</button>`:''}${l.bad?`<button class="btn" onclick="badSet('${id}',0)">Undo bad debt</button>`:`<button class="btn" onclick="badSet('${id}',1)">Mark bad debt</button>`}${l.archived?`<button class="btn p" onclick="lRestore('${id}')">Restore from archive</button>`:''}<button class="btn" onclick="sh.close()" style="margin-left:auto">Close</button></div>`)}
 window.lDet=lDet;function reconcileP(id,pid){
  const l=Ln(id),p=l?.pays?.find(x=>x.id===pid);if(!p||p.reversed)return;
  const rawI=prompt('Enter the interest portion of this payment ('+inr(p.a)+')',String(p.i??'0'));if(rawI===null)return;const i=money(rawI);
  const rawCh=prompt('Enter the other-charges portion',String(p.ch??'0'));if(rawCh===null)return;const ch=money(rawCh),pr=money(Number(p.a)-i-ch);
  const othersCalc=calc({...l,pays:(l.pays||[]).filter(x=>x.id!==pid)});
  if(!Number.isFinite(i)||!Number.isFinite(ch)||i<0||ch<0||pr<-.001)return alert('Invalid allocation. Interest and charges cannot exceed the payment.');
- if(i>Math.max(0,othersCalc.int-othersCalc.ci)+0.001)return alert('This would allocate more interest than remains after the other repayments.');
- if(ch>Math.max(0,(Number(l.chg)||0)-othersCalc.chargesCollected)+0.001)return alert('This would allocate more than the other charges remaining after the other repayments.');
+ if(i>(l.periods?.length?interestAvailableOn(l,p.d,pid):Math.max(0,othersCalc.int-othersCalc.ci))+0.001)return alert('This would allocate more interest than had accrued by this payment date after the other repayments.');
+ if(ch>money(othersCalc.chargesOutstanding??Math.max(0,(Number(l.chg)||0)-othersCalc.chargesCollected))+0.001)return alert('This would allocate more than the other charges remaining after the other repayments.');
  if(pr>Math.max(0,(Number(l.amt)||0)-othersCalc.principalCollected)+0.001)return alert('This would allocate more principal than remains after the other repayments.');
  const old=`previous split: interest ${p.i==null?'estimated':inr(p.i)}, charges ${p.ch==null?'estimated':inr(p.ch)}, principal ${p.p==null?'estimated':inr(p.p)}`;p.i=i;p.ch=ch;p.p=Math.max(0,pr);p.reconciledAt=new Date().toISOString();audit('REPAYMENT_ALLOCATION_RECONCILED','loan',id,`Payment ${pid}: interest ${inr(i)}, charges ${inr(ch)}, principal ${inr(p.p)}; ${old}`);sv();lDet(id);
 }
 function repaymentAllocationIssues(l){return livePays(l).filter(p=>{const has=p.i!=null||p.p!=null||p.ch!=null;if(!has)return false;const allocated=money((p.i==null?0:Number(p.i)||0)+(p.p==null?0:Number(p.p)||0)+(p.ch==null?0:Number(p.ch)||0));return allocated>money(p.a)+0.001})}
-function suggestAlloc(id){const l=Ln(id),a=+$('#pa').value||0,c=calc(l),i=l.bad?0:Math.min(a,c.interestOutstanding),left=a-i,ch=l.bad?0:Math.min(left,Math.max(0,(l.chg||0)-c.chargesCollected));$('#pi').value=i.toFixed(2);$('#pch').value=ch.toFixed(2);showAlloc()}
+function suggestAlloc(id){const l=Ln(id),a=+$('#pa').value||0,c=calc(l),date=$('#pd')?.value||today(),interestRoom=l.periods?.length?interestAvailableOn(l,date):c.interestOutstanding,i=l.bad?0:Math.min(a,interestRoom),left=a-i,ch=l.bad?0:Math.min(left,money(c.chargesOutstanding??Math.max(0,(l.chg||0)-c.chargesCollected)));$('#pi').value=i.toFixed(2);$('#pch').value=ch.toFixed(2);showAlloc()}
 function showAlloc(){const a=+$('#pa').value||0,i=+$('#pi').value||0,ch=+$('#pch').value||0,p=a-i-ch;$('#allocHint').textContent=`Interest ${inr(i)} · Other charges ${inr(ch)} · Principal / recovery ${inr(p)}${p<0?' · Allocation exceeds payment':''}`;}
 function aP(id){
  const l=Ln(id),a=money($('#pa').value),d=$('#pd').value;if(!l)return alert('Loan not found.');
  if(!(a>0&&Number.isFinite(a)&&d))return alert('Enter a valid date and amount.');
  if(d<l.date)return alert('A repayment date cannot be before the loan disbursement date.');if(d>today())return alert('A repayment date cannot be in the future.');
- const c=calc(l),i=money($('#pi').value===''?(l.bad?0:Math.min(a,c.interestOutstanding)):Number($('#pi').value)),ch=money($('#pch').value===''?(l.bad?0:Math.min(Math.max(0,a-i),Math.max(0,(Number(l.chg)||0)-c.chargesCollected))):Number($('#pch').value)),pr=money(a-i-ch);
+ const c=calc(l),interestDefault=l.periods?.length?interestAvailableOn(l,d):c.interestOutstanding,i=money($('#pi').value===''?(l.bad?0:Math.min(a,interestDefault)):Number($('#pi').value)),ch=money($('#pch').value===''?(l.bad?0:Math.min(Math.max(0,a-i),money(c.chargesOutstanding??Math.max(0,(Number(l.chg)||0)-c.chargesCollected)))):Number($('#pch').value)),pr=money(a-i-ch);
  if(!Number.isFinite(i)||!Number.isFinite(ch)||i<0||ch<0||pr<-.001)return alert('Interest and charges allocations cannot exceed the payment amount.');
  if(a>money(Math.max(0,c.bal))+.001)return alert('Payment exceeds the outstanding balance of '+inr(Math.max(0,c.bal))+'.');
- if(i>c.interestOutstanding+.001)return alert('Interest allocation exceeds outstanding interest of '+inr(c.interestOutstanding)+'.');
- if(ch>Math.max(0,(Number(l.chg)||0)-c.chargesCollected)+.001)return alert('Charges allocation exceeds outstanding charges.');
+ if(i>c.interestOutstanding+.001)return alert('Interest allocation exceeds outstanding interest of '+inr(c.interestOutstanding)+'.');if(l.periods?.length&&i>interestAvailableOn(l,d)+.001)return alert('Interest allocated cannot exceed unpaid interest accrued by the payment date ('+inr(interestAvailableOn(l,d))+').');
+ if(ch>money(c.chargesOutstanding??Math.max(0,(Number(l.chg)||0)-c.chargesCollected))+.001)return alert('Charges allocation exceeds outstanding charges.');
  if(pr>c.principalOutstanding+.001)return alert('Principal allocation exceeds the principal still outstanding. Adjust the interest/charges split or reconcile the earlier payments.');
- const p={id:uid('P'),d,at:new Date().toISOString(),a:money(a),i:money(i),ch:money(ch),p:money(Math.max(0,pr)),mode:$('#pm').value,ref:$('#pr2').value.trim()};l.pays.push(p);audit('REPAYMENT_RECORDED','loan',id,`${inr(a)}: interest ${inr(i)}, charges ${inr(ch)}, principal ${inr(p.p)}`);sv();lDet(id);rP(id,p.id);
+ const periodId=l.periods?.length?periodForPayment(l,{d}):null,p={id:uid('P'),d,at:new Date().toISOString(),a:money(a),i:money(i),ch:money(ch),p:money(Math.max(0,pr)),mode:$('#pm').value,ref:$('#pr2').value.trim(),...(periodId?{periodId}:{})};l.pays.push(p);audit('REPAYMENT_RECORDED','loan',id,`${inr(a)}: interest ${inr(i)}, charges ${inr(ch)}, principal ${inr(p.p)}`);sv();lDet(id);rP(id,p.id);
 }
 function dP(id,pid){
  const l=Ln(id),p=l?.pays?.find(x=>x.id===pid);if(!l||!p||p.reversed)return;
@@ -534,7 +623,7 @@ function lRestore(id){const l=Ln(id);if(!l||!l.archived)return;l.archived=false;
 
 /* ---------- receipts ---------- */
 function mk(title,rn,rows,sg){const W=800,P=48,R=46,H=250+rows.length*R+170,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),F='system-ui,Arial,sans-serif';
- x.fillStyle='#fff';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#4338ca');g.addColorStop(1,'#0891b2');x.fillStyle=g;x.fillRect(0,0,W,160);
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#272d68');g.addColorStop(.55,'#525fbd');g.addColorStop(1,'#9385e8');x.fillStyle=g;x.fillRect(0,0,W,160);
  x.fillStyle='#fff';x.font='700 32px '+F;x.fillText(D.s.biz||'Loan Receipt',P,66);x.font='400 20px '+F;x.fillText(D.s.phone||'',P,98);x.font='700 24px '+F;x.fillText(title.toUpperCase(),P,138);
  x.textAlign='right';x.font='400 20px '+F;x.fillText('No. '+rn,W-P,66);x.fillText(fd(today()),W-P,98);
  let y=214;rows.filter(r=>r[1]).forEach(r=>{x.textAlign='left';x.fillStyle='#667085';x.font='400 21px '+F;x.fillText(r[0],P,y);
@@ -549,12 +638,12 @@ function dwn(){const a=document.createElement('a');a.href=CV.toDataURL();a.downl
 const prt=()=>setTimeout(()=>print(),150);
 const base=l=>[['Borrower',B(l.bid).name],['Phone',B(l.bid).phone],['Loan no.',no(l)]];
 function rD(id){const l=Ln(id),c=calc(l);rc(mk('Loan Disbursement Receipt',no(l),[...base(l),['Date of disbursement',fd(l.date)],['Disbursed via',l.mode],['Loan amount',inr(l.amt),1],
- ['Interest rate',`${l.rate}% per ${l.per==='y'?'year':'month'} × ${tl(l)}`],['Interest',inr(c.int)],['Other charges',l.chg?inr(l.chg):''],['Total receivable',inr(c.tot),1],['Repayment due on',fd(c.due)],
+ ['Interest terms',l.periods?.length?l.periods.map(p=>`${p.rate}% monthly × ${tl(p)} · ${p.interestMode==='monthly'?'monthly payout':'maturity payout'}`).join(' → '):`${l.rate}% per ${l.per==='y'?'year':'month'} × ${tl(l)}`],['Interest',inr(c.int)],['Other charges',l.chg?inr(l.chg):''],['Total receivable',inr(c.tot),1],['Repayment due on',fd(c.due)],
  ['Purpose',l.purpose],['Collateral',l.collateral+(l.cval?' ('+inr(l.cval)+')':'')],['Guarantor',[l.gname,l.gphone].filter(Boolean).join(' · ')],['Documents',l.docs]],['Lender','Borrower']),'loan-'+no(l))}
 function rP(id,pid){const l=Ln(id),c=calc(l),a=sp(l).filter(x=>!x.reversed),i=a.findIndex(p=>p.id===pid),p=a[i];if(!p)return;const pd=a.slice(0,i+1).reduce((s,x)=>s+x.a,0);
  rc(mk('Repayment Receipt',no(l).replace('LN','RC')+'-'+(i+1),[...base(l),['Payment date',fd(p.d)],['Mode',p.mode],['Reference',p.ref],['Amount received',inr(p.a),1],['Interest allocation',p.i==null?'Historical estimate':inr(p.i)],['Other charges allocation',p.ch==null?'Historical estimate':inr(p.ch)],['Principal allocation',p.p==null?'Historical estimate':inr(p.p)],['Total receivable',inr(c.tot)],
- ['Paid till date',inr(pd)],['Balance remaining',inr(c.tot-pd),1],['Due date',fd(c.due)]],['Received by','Paid by']),'repayment-'+no(l)+'-'+(i+1))}
-function rS(id){const l=Ln(id),c=calc(l);rc(mk('Loan Statement',no(l),[...base(l),['Loan amount',inr(l.amt)],['Interest',inr(c.int)],['Total receivable',inr(c.tot),1],['Disbursed',fd(l.date)],['Due date',fd(c.due)],
+ ['Paid till date',inr(pd)],['Balance remaining',inr(c.bal),1],['Due date',fd(c.due)]],['Received by','Paid by']),'repayment-'+no(l)+'-'+(i+1))}
+function rS(id){const l=Ln(id),c=calc(l);rc(mk('Loan Statement',no(l),[...base(l),['Loan amount',inr(l.amt)],['Interest',inr(c.int)],['Interest payment schedule',l.periods?.length?l.periods.map(p=>`P${p.seq}: ${p.interestMode==='monthly'?'monthly':'maturity'} · ${p.rate}% · ${tl(p)}`).join(' | '):'Interest on maturity'],['Total receivable',inr(c.tot),1],['Disbursed',fd(l.date)],['Due date',fd(c.due)],
  ...sp(l).filter(p=>!p.reversed).map((p,i)=>['Paid '+fd(p.d)+(p.mode?' · '+p.mode:''),inr(p.a)]),['Total repaid',inr(c.paid)],['Balance outstanding',inr(c.bal),1]],['Lender','Borrower']),'statement-'+no(l))}
 
 /* ---------- alerts, calendar, settings, backup ---------- */
@@ -609,7 +698,7 @@ function auditView(){
 function sSave(){D.s={...D.s,biz:$('#sb').value.trim(),phone:$('#sp').value.trim(),rd:Math.max(0,+$('#sr').value||0),cc:$('#scc').value.trim()||'91',tpl:(t=>t&&t!==DEFTPL?t:'')($('#stp').value.trim())};sv();sh.close()}
 function backupNow(){
  if(window.cloud.st!=='in'&&!confirm('Cloud status is not confirmed as Synced. This backup will include the current local data on this device only. Continue?'))return;
- const payload={...D,backupMeta:{environment:BETA?'beta':'live',createdAt:new Date().toISOString(),appVersion:'V7'}};
+ const payload={...D,backupMeta:{environment:BETA?'beta':'live',createdAt:new Date().toISOString(),appVersion:'V8'}};
  dl('khata-'+(BETA?'beta':'live')+'-backup-'+today()+'.json','application/json',JSON.stringify(payload));
 }
 function imp(i){
