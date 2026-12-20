@@ -1,0 +1,5 @@
+# V11 audit fixes
+Fixed: storage-rules admin email mismatch (publish firebase-storage-rules.txt); borrower/loan search box showing empty while list stayed filtered; crash when a loan/borrower/partner vanished (stale sheet, other-device delete); early-closure payment reversible as a normal repayment; no duplicate-repayment guard; cloud sync silently replacing different local data (copy now kept, download in Settings); one unreadable cloud doc breaking sync (now skipped, never deleted); Drive auth hanging on blocked popup / concurrent calls; Drive delete stuck on already-deleted file; unsafe ids/doc paths in inline handlers; SW cache bumped to khata-beta-v11-1.
+Not changed (needs your decision): hard-coded LN-0001..0011 payment-mode migration; penalty wording on loan receipts; keyboard accessibility of clickable rows; no CSP header.
+
+Follow-up: local copy now kept whenever any part of local data (settings, partners, capital, activity, borrowers, loans) differs from cloud; restore validates all nested ids and document paths; cloud records must be valid objects with an id; repayment save has a 2-second lock.
