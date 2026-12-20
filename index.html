@@ -132,7 +132,7 @@ details.fold{margin-top:16px;border-top:1px solid #e4e2dd;padding-top:8px}detail
 const BETA=true; /* true = test build with separate data. false = live build */
 const K=BETA?'lend.beta.v2':'lend.v2',NK=BETA?'lend.beta.n':'lend.n',$=s=>document.querySelector(s),sh=$('#sheet');
 window.APP={K,col:BETA?'items_beta':'items',beta:BETA,version:'V11'};
-if(BETA){const b=document.createElement('div');b.textContent='BETA v11.1 · test version · separate data';b.style.cssText='background:linear-gradient(90deg,#20264f,#545fc1);color:#fff;font:800 11px system-ui,sans-serif;text-align:center;letter-spacing:.65px;padding:6px;box-shadow:0 2px 14px #252a5a24';document.body.prepend(b);document.title='Khata Beta'}
+if(BETA){const b=document.createElement('div');b.textContent='BETA v11 · test version · separate data';b.style.cssText='background:linear-gradient(90deg,#20264f,#545fc1);color:#fff;font:800 11px system-ui,sans-serif;text-align:center;letter-spacing:.65px;padding:6px;box-shadow:0 2px 14px #252a5a24';document.body.prepend(b);document.title='Khata Beta'}
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 D=D&&D.b?D:{b:[],l:[],p:[],a:[],capital:[],n:0,s:{biz:'',phone:'',rd:3}};D.p=D.p||[];D.a=D.a||[];D.capital=D.capital||[];D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[]});
 window.cloud={st:'init',email:'',err:''};window.getD=()=>D;window.setD=d=>{D=d};
@@ -415,24 +415,25 @@ function cloudCard(){const c=window.cloud;
  if(c.st==='out'||c.st==='err')return`<div class="t" style="margin-top:12px"><b style="font-size:15px">Sign in to sync</b><div class="s">${c.st==='err'?'Sync problem ('+esc(c.err)+'). ':''}Sign in with Google so your data is saved to the cloud and appears on every device.</div><div class="bar"><button class="btn p" onclick="cloudIn()">Sign in with Google</button></div></div>`;
  return`<div class="s" style="text-align:center;margin-top:10px">${c.st==='in'?'☁ Synced · '+esc(c.email):'☁ Connecting…'}</div>`}
 let cm=0;
-const DEFTPL=`Dear {name},
+const DEFTPL=`Hello {name},
 
-This is a gentle reminder from {business} regarding your loan {loan_no}.
+Friendly reminder from {business} for your loan {loan_no}.
 
 Loan amount: {loan_amount}
-Total payable: {total}
 Paid so far: {paid}
-Balance due: {balance}
+Amount due: {amount_due}
 Due date: {due_date} ({status})
+Total outstanding: {outstanding}
 
-Kindly arrange the payment by the due date. If you have already paid, please ignore this message.
+Please arrange payment by the due date to avoid late charges. If already paid, thank you, and please share the details.
 
 Thank you,
 {business}
 {business_phone}`;
 function waNum(p){let d=String(p||'').replace(/\D/g,'');if(!d)return'';const cc=String(D.s.cc||'91').replace(/\D/g,'');if(d.length===10)d=cc+d;else if(d.length===11&&d[0]==='0')d=cc+d.slice(1);return d}
 function waMsg(l){const c=calc(l),b=B(l.bid),st=c.st==='Closed'?'fully paid':c.st==='Overdue'?'overdue by '+c.od+' days':c.dtd===0?'due today':c.dtd===1?'due tomorrow':'due in '+c.dtd+' days',
- v={name:b.name,business:D.s.biz||'Your lender',business_phone:D.s.phone||'',loan_no:no(l),loan_amount:inr(l.amt),interest:inr(c.int),total:inr(c.tot),paid:inr(c.paid),balance:inr(Math.max(c.bal,0)),disbursed:fd(l.date),due_date:fd(c.due),status:st};
+ nd=nextLoanDue(l,c),amtDue=c.st==='Closed'?0:(c.st==='Overdue'&&c.overdueAmount>0?c.overdueAmount:nd.amount),
+ v={name:b.name,amount_due:inr(amtDue),outstanding:inr(Math.max(c.bal,0)),business:D.s.biz||'Your lender',business_phone:D.s.phone||'',loan_no:no(l),loan_amount:inr(l.amt),interest:inr(c.int),total:inr(c.tot),paid:inr(c.paid),balance:inr(Math.max(c.bal,0)),disbursed:fd(l.date),due_date:fd(c.due),status:st};
  return(D.s.tpl||DEFTPL).replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m).replace(/[ \t]+\n/g,'\n').trim()}
 function waLink(l){const n=waNum(B(l.bid).phone);return n?`https://wa.me/${n}?text=${encodeURIComponent(waMsg(l))}`:''}
 const waBtn=(l,t='WhatsApp')=>{const h=waLink(l);return h?`<a class="wa" href="${h}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${t}</a>`:''};
@@ -845,7 +846,7 @@ function deleteDoc(type,id,docId){if(!confirm('Delete this document permanently 
 function setts(){S(`<h2>Settings</h2>${f('sb','Business name (shown on receipts)',D.s.biz)}<div class="g2">${f('sp','Business phone',D.s.phone,'type=tel')}${f('sr','Alert days before due',D.s.rd,'type=number min=0')}</div>
  ${f('scc','Default country code for phone numbers',D.s.cc||'91','inputmode=numeric')}<label>WhatsApp message template</label>
  <textarea id="stp" rows="10" style="width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);font:inherit;color:var(--tx)">${esc(D.s.tpl||DEFTPL)}</textarea>
- <div class="s">Placeholders: {name} {business} {business_phone} {loan_no} {loan_amount} {interest} {total} {paid} {balance} {disbursed} {due_date} {status}</div>
+ <div class="s">Placeholders: {name} {business} {business_phone} {loan_no} {amount_due} {outstanding} {loan_amount} {interest} {total} {paid} {balance} {disbursed} {due_date} {status}</div>
  <div class="bar" style="margin-top:8px"><button class="btn" type="button" onclick="$('#stp').value=DEFTPL">Reset template</button></div>
  <div class="bar"><button class="btn p" onclick="sSave()">Save</button></div>${capitalPanel()}<h3>Document storage · Google Drive</h3><div class="bar" style="margin-top:0"><span class="s" id="driveStatus">Private app storage · connect when prompted</span><button class="btn" onclick="khataConnectDrive()">Connect Drive</button></div><p class="s">Documents are stored privately in the dedicated Drive account balluagrawal970@gmail.com. Your existing Khata admin login remains separate. Connect this Drive account on each device.</p><h3>Cloud sync</h3><div class="bar" style="margin-top:0">${window.cloud.st==='in'?`<span class="s" style="align-self:center">Signed in as ${esc(window.cloud.email)}</span><button class="btn" onclick="cloudOut()">Sign out</button>`:`<button class="btn p" onclick="cloudIn()">Sign in with Google</button>`}</div>${BETA?`<h3>Beta data protection</h3><div class="t"><b style="font-size:14px">This Beta workspace has its own records</b><div class="s">Do not import the legacy Live dataset here. It is not the source of truth and importing it would replace the current Beta records.</div></div>`:''}<h3>Alerts & backup</h3><div class="bar" style="margin-top:0">
  <button class="btn" onclick="askN()">Enable phone alerts</button><button class="btn" onclick="ics(D.l)">Calendar reminders (all open loans)</button>

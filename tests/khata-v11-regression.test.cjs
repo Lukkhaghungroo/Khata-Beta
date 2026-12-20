@@ -393,3 +393,11 @@ test('rapid double submit records a repayment only once', () => {
   run(ctx, "aP('L-0022'); aP('L-0022')");
   assert.equal(run(ctx, "window.getD().l[0].pays.length"), 1);
 });
+
+test('WhatsApp reminder uses the next instalment as amount due', () => {
+  const loan = seedLoan(30, { amount: 15000, rate: 8, months: 2, date: '2026-12-02', mode: 'monthly' });
+  loan.periods = [{ id: 'P-30', seq: 1, startDate: '2026-12-02', months: 2, days: 0, rate: 8, interestMode: 'monthly', principalBasis: 15000, dueDate: '2027-02-02', interestAmount: 2400, actualInterestAmount: 2400, status: 'active' }];
+  const ctx = createApp(baseSeed([loan]));
+  run(ctx, "window.getD().s.tpl='{amount_due}|{outstanding}'");
+  assert.equal(run(ctx, "waMsg(window.getD().l[0])"), '₹1,200|₹17,400');
+});
