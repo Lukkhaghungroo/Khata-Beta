@@ -132,7 +132,7 @@ details.fold{margin-top:16px;border-top:1px solid #e4e2dd;padding-top:8px}detail
 const BETA=true; /* true = test build with separate data. false = live build */
 const K=BETA?'lend.beta.v2':'lend.v2',NK=BETA?'lend.beta.n':'lend.n',$=s=>document.querySelector(s),sh=$('#sheet');
 window.APP={K,col:BETA?'items_beta':'items',beta:BETA,version:'V11'};
-if(BETA){const b=document.createElement('div');b.textContent='BETA v11 · test version · separate data';b.style.cssText='background:linear-gradient(90deg,#20264f,#545fc1);color:#fff;font:800 11px system-ui,sans-serif;text-align:center;letter-spacing:.65px;padding:6px;box-shadow:0 2px 14px #252a5a24';document.body.prepend(b);document.title='Khata Beta'}
+if(BETA){const b=document.createElement('div');b.textContent='BETA v11.1 · test version · separate data';b.style.cssText='background:linear-gradient(90deg,#20264f,#545fc1);color:#fff;font:800 11px system-ui,sans-serif;text-align:center;letter-spacing:.65px;padding:6px;box-shadow:0 2px 14px #252a5a24';document.body.prepend(b);document.title='Khata Beta'}
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 D=D&&D.b?D:{b:[],l:[],p:[],a:[],capital:[],n:0,s:{biz:'',phone:'',rd:3}};D.p=D.p||[];D.a=D.a||[];D.capital=D.capital||[];D.l.forEach(l=>{l.pays=l.pays||[];l.commPays=l.commPays||[]});
 window.cloud={st:'init',email:'',err:''};window.getD=()=>D;window.setD=d=>{D=d};
